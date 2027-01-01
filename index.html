@@ -32,7 +32,7 @@
 "use strict";
 (()=>{
 
- const api="https://api.github.com/repos/haleyjen/rixu-data",appRef="fe50a096e7377a1497b2f419d11d9491898bdf2c",dataPath="/contents/data/agenda.json",localKey="rixu.haleyjen.v1";
+ const api="https://api.github.com/repos/haleyjen/rixu-data",appRef="963dfd961cbc620d43fd9a27239d09858d6b7aac",dataPath="/contents/data/agenda.json",localKey="rixu.haleyjen.v1";
  const $=id=>document.getElementById(id),txt=new TextEncoder(),decode=new TextDecoder("utf-8",{fatal:true});
  let token="",frame=null,channel=null,key=null,cacheKey="",lastCache="",writing=Promise.resolve(),working=false,cacheConflict=false,handshake,unlocked=false,hasUnsaved=false;
  const b64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)},bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
