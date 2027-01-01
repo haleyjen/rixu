@@ -2,18 +2,28 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com https://haleyjen-rixu-login.netlify.app; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="theme-color" content="#f4f7fc"><title>日序 · 登录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233856bd'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M8 16l5 5 11-11'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body,button,input{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#192535}body{margin:0;background:#f4f7fc}main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px}section{width:min(418px,100%);border-radius:22px;background:white;padding:36px 34px;box-shadow:0 12px 45px #28477909,0 2px 8px #28477905;border:1px solid #e5eaf4}h1{font-size:25px;display:flex;align-items:center;gap:12px;margin:0 0 28px;font-weight:680;letter-spacing:.07em}svg{width:40px;height:40px;flex:none}h1 span{margin-left:auto;letter-spacing:.06em;font-size:13px;color:#64748b;font-weight:500}p{font-size:14px;color:#637186;margin:10px 0}label{display:block;font-size:14px;font-weight:550}input,button{display:block;width:100%;border-radius:11px;margin-top:9px;padding:11px 14px;border:1px solid #d8dfe9}input:focus{outline:2px solid #436ddc;outline-offset:1px}button{background:#355fc2;color:white;cursor:pointer;font-weight:550;border-color:transparent;margin:15px 0 19px}button:hover{background:#2c54ae}button:disabled{opacity:.65}summary,a{cursor:pointer;color:#3457ac;font-size:14px}details{border-top:1px solid #edf0f4;padding-top:16px}#error{color:#af3738;font-size:14px;overflow-wrap:anywhere}iframe{width:100%;height:100vh;height:100dvh;border:none;display:block;background:white;position:fixed;inset:0}small{color:#657285;display:block;font-size:13px}[hidden]{display:none!important}@media(max-width:460px){section{padding:26px 22px}}
 .trust{display:flex;align-items:center;gap:9px;margin:15px 0 8px;font-weight:500}.trust input{width:17px;height:17px;padding:0;margin:0;accent-color:#355fc2}#forget{color:#405b93;background:#edf2fc;margin-top:8px}#resuming{color:#415376;margin-bottom:16px}#error{margin:10px 0}#error:empty{display:none}#help{margin-bottom:16px}
+#github{background:#1d2737;color:#fff;margin:20px 0 14px;min-height:50px}#github:hover{background:#273650}#login{margin-top:14px}details+details{margin-top:12px}#scope{display:block;text-align:center;margin-bottom:14px}
 </style></head><body>
 <main id="gate"><section><h1><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#355fc2"/><path d="M10 20l7 7 13-14" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>日序<span>私人日程</span></h1>
-<div id="resuming" role="status">正在检查这台设备的登录状态…</div><div id="error" role="alert"></div><button id="retry" hidden>重试连接</button><button id="forget" hidden>退出此设备</button><form hidden id="login" method="post" autocomplete="off"><label for="pass">GitHub 精细权限令牌</label><input type="password" id="pass" placeholder="粘贴此设备的专用令牌" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" required><label class="trust"><input id="remember" type="checkbox" checked>在这台私人设备保持登录</label><small id="help">仅在本人信任的浏览器中勾选。登录后可从设置退出。</small><button id="enter">登录日序</button></form>
-<details id="info" hidden><summary>首次使用，如何授权？</summary><p>从 GitHub 创建一枚精细权限令牌，资源所有者选 <strong>haleyjen</strong>，在 Only select repositories 中仅选择 <strong>rixu-data</strong>。将 Contents 设为 Read and write，其他权限保留默认值。</p>
-<a href="https://github.com/settings/personal-access-tokens/new?name=Rixu&amp;target_name=haleyjen&amp;contents=write&amp;expires_in=90" target="_blank" rel="noopener noreferrer">前往 GitHub 创建令牌</a><p>建议每台设备单独创建。请用密码管理器保管，切勿将令牌发到聊天或提交进仓库。</p><p>如需长期使用，也可以<a href="https://github.com/settings/personal-access-tokens/new?name=Rixu&amp;target_name=haleyjen&amp;contents=write&amp;expires_in=none" target="_blank" rel="noopener noreferrer">创建无固定到期日的令牌</a>。长期凭据泄露后风险更高，设备遗失请立即在 GitHub 撤销。</p></details>
-<p id="privacy" hidden><small>登录凭据在本机加密保存。同一浏览器内 haleyjen.github.io 下的其他网页共享此站点存储，请确保也信任这些页面。</small></p></section></main>
+<div id="resuming" role="status">正在检查这台设备的登录状态…</div><div id="error" role="alert"></div><button id="retry" hidden>重试连接</button><button id="forget" hidden>退出此设备</button><div id="accountPanel" hidden>
+<p>登录后即可访问你的清单和日历。</p>
+<button id="github" type="button">使用 GitHub 登录</button>
+<p id="connectHelp" hidden>首次启用时，请在 <a href="https://app.netlify.com/projects/haleyjen-rixu-login/configuration/deploys" target="_blank" rel="noopener noreferrer">登录服务设置</a> 关联公开仓库 haleyjen/rixu 的 main 分支。已完成关联时，请等发布成功后重试。</p>
+<a id="scope" target="_blank" rel="noopener noreferrer" hidden>调整 GitHub 仓库授权</a>
+<label class="trust"><input id="remember" type="checkbox" checked>在这台私人设备保持登录</label>
+<small id="help">请只在自己的设备上勾选。你可以在日序设置里退出登录。</small>
+<details id="info"><summary>其他登录方式</summary>
+<form id="login" method="post" autocomplete="off"><label for="pass">已有的 GitHub 精细权限令牌</label><input type="password" id="pass" placeholder="仅限 rixu-data 的已有令牌" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" required><button id="enter">使用备用方式登录</button></form>
+</details>
+<details><summary>登录与隐私</summary><p>首次连接时，在 GitHub 只授权 rixu-data。登录服务负责验证账号并续期，任务和程序由本机直接与 GitHub 私库同步。凭据在本机加密保存。此浏览器内 haleyjen.github.io 下的其他页面与本站共享存储，请确保也信任这些页面。</p></details>
+</div>
+</section></main>
 <noscript>请开启 JavaScript 后使用日序。</noscript>
 <script>
 "use strict";
@@ -24,19 +34,123 @@
  let token="",frame=null,channel=null,key=null,cacheKey="",lastCache="",writing=Promise.resolve(),working=false,cacheConflict=false,handshake,unlocked=false,hasUnsaved=false;
  const b64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)},bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
  function stringify(x){return JSON.stringify(x)}
- async function request(path,body){
+ 
+ const authURL="https://haleyjen-rixu-login.netlify.app/auth/",proofKey="rixu.github.pending.v1";
+ const messages={owner:"请使用日序所有者 haleyjen 的 GitHub 账号。",install:"首次使用，请为日序安装 GitHub 应用，只选择 rixu-data。",scope:"请把仓库授权范围设为 Only select repositories，并只勾选 rixu-data。",private:"没有找到原来的私有仓库，已暂停登录。",network:"暂时无法连接登录服务，请稍后再试。",state:"登录确认已超时，请从本页重新登录。",setup:"请重新开始 GitHub 登录。",cancel:"已取消 GitHub 授权。",restart:"设置已完成，请再次点击 GitHub 登录。",expired:"GitHub 授权已失效，请点下方按钮重新登录。",invalid:"无法完成本次登录，请重试。"};
+ let account=null,renewing=null,cacheSource="",needsInstall=false;
+ const freshId=()=>b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ const challengeFor=async secret=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(secret)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ const sessionValid=s=>!!s&&s.v===3&&typeof s.access==="string"&&typeof s.refresh==="string"&&s.refresh.length>=20&&s.access.length>=20&&Number.isFinite(s.until)&&/^[A-Za-z0-9_-]{43}$/.test(s.seed);
+ async function storedLogin(){
+   const v=await vault("get");if(!v)return null;
+   const plain=decode.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:v.iv},v.k,v.sealed));
+   if(/^github_pat_[A-Za-z0-9_]{20,}$/.test(plain))return plain;
+   const s=JSON.parse(plain);if(sessionValid(s))return s;
+   throw Error("登录记录已损坏，请重新登录。")
+ }
+ async function authCall(action,params){
+   if(!official())throw Error("仅限日序正式网址使用。");
+   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),35000);
+   try{
+     const r=await fetch(authURL+action,{method:params?"POST":"GET",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",redirect:"error",signal:abort.signal,...(params?{headers:{"Content-Type":"application/json"},body:stringify(params)}:{})});
+     const data=await r.json();
+     if(!r.ok){
+       const reason=Object.hasOwn(messages,data?.error)?data.error:"network";
+       if(reason==="install")needsInstall=true;
+       if(reason==="scope"&&Number.isSafeInteger(data.installation)){
+         $("scope").hidden=false;$("scope").href="https://github.com/settings/installations/"+data.installation
+       }
+       throw Object.assign(Error(messages[reason]),{kind:reason})
+     }
+     if(action==="status"){if(data.name!=="rixu-owner"||data.version!==1)throw Error();return}
+     if(!data.access||!data.refresh||!(data.expiresIn>0))throw Error();
+     return {v:3,access:data.access,refresh:data.refresh,until:Date.now()+data.expiresIn*1000}
+   }catch(e){if(e.kind)throw e;throw Object.assign(Error(messages.network),{kind:"network"})}
+   finally{clearTimeout(timer)}
+ }
+ async function beginAccount(){
+   if(!official()||working||leaving||restoring)return;
+   $("connectHelp").hidden=true;$("github").disabled=true;$("github").textContent="正在连接 GitHub…";$("error").textContent="";
+   try{
+     await authCall("status");
+     const verifier=freshId(),challenge=await challengeFor(verifier);
+     sessionStorage.setItem(proofKey,stringify({verifier,when:Date.now(),remember:$("remember").checked,epoch:sessionEpoch}));
+     if(leaving||sessionEpoch!==epoch())return;
+     location.assign(authURL+"start?challenge="+challenge+(needsInstall?"&install=1":""))
+   }catch(e){
+     $("connectHelp").hidden=e.kind!=="network"||navigator.onLine===false;
+     $("error").textContent=e.kind==="network"?"暂时无法连接 GitHub 登录服务，请检查网络或稍后重试。":"请允许浏览器使用本站存储，再试一次。";
+     $("github").disabled=false;$("github").textContent="使用 GitHub 登录"
+   }
+ }
+ async function finishAccount(params){
+   gateView("loading");
+   try{
+     const proof=JSON.parse(sessionStorage.getItem(proofKey)||"null");sessionStorage.removeItem(proofKey);
+     const error=params.get("auth_error");if(error)throw Error(Object.hasOwn(messages,error)?messages[error]:messages.invalid);
+     const code=params.get("login_code");
+     if(!proof||proof.epoch!==sessionEpoch||Date.now()-proof.when>1800000||!code||params.get("challenge")!==await challengeFor(proof.verifier))throw Error(messages.state);
+     const auth=await authCall("exchange",{code,verifier:proof.verifier});
+     let old;try{old=await storedLogin()}catch{}
+     if(leaving||sessionEpoch!==epoch())return;
+     const s={...auth,seed:sessionValid(old)?old.seed:freshId()};
+     $("remember").checked=!!proof.remember;saved=!!old;
+     if(typeof old==="string"){
+       cacheSource=old;
+       let pending;
+       try{pending=await getPending()}catch{if(lastCache)throw Error("本机有未同步的旧版修改，请先用原登录方式完成同步。")}
+       if(pending)throw Error("本机仍有未同步的修改，请先刷新日序，用原登录完成同步后再切换账号登录。");
+       lastCache="";key=null
+     }
+     await login(null,s,true)
+   }catch(e){gateView("login",e.message||messages.invalid)}
+ }
+ async function renew(force=false){
+   if(!account||!force&&Date.now()+120000<account.until)return;
+   if(renewing)return renewing;
+   async function action(){
+     if(leaving||sessionEpoch!==epoch())throw Error(messages.expired);
+     if(saved){
+       const now=await storedLogin();
+       if(!sessionValid(now)||now.seed!==account.seed)throw Error(messages.expired);
+       if(now.refresh!==account.refresh&&now.until>Date.now()+120000){account=now;token=now.access;return}
+     }
+     const next={...await authCall("refresh",{refresh:account.refresh}),seed:account.seed};
+     if(leaving||sessionEpoch!==epoch())throw Error(messages.expired);
+     account=next;token=next.access;
+     if(saved)await keepDevice(stringify(next))
+   }
+   const run=navigator.locks?.request?navigator.locks.request("rixu.oauth.renew.v1",action):action();
+   renewing=run.finally(()=>{renewing=null});return renewing
+ }
+ function launch(){
+   if(!official()){gateView("login","仅限日序正式网址使用。");return}
+   const params=new URLSearchParams(location.hash.slice(1));
+   if(params.get("login_code")||params.get("auth_error")){
+     history.replaceState(null,"",location.pathname);finishAccount(params);return
+   }
+   if(new URLSearchParams(location.search).get("account")==="github"){
+     history.replaceState(null,"",location.pathname);gateView("login");return
+   }
+   restoreDevice()
+ }
+
+ async function request(path,body,retried=false){
+   await renew();
+   if(leaving||!token||sessionEpoch!==epoch())throw Error(messages.expired);
    const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token};
    if(body)headers["Content-Type"]="application/json";
    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15500);
    try{
      const res=await fetch(api+path,{method:body?"PUT":"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:ctrl.signal,headers,body:body?stringify(body):undefined});
+     if(res.status===401&&account&&!retried){await renew(true);return request(path,body,true)}
      if(res.status===409&&body)return {stale:true};
      if(!res.ok){
-       const reason={401:"令牌无效或已过期。",403:"请检查 Contents 读写权限或稍后重试。",404:"无法读取日序私库，请核对授权范围。",422:"保存未完成，请检查写入权限或稍后重试。",429:"请求较多，请稍后再试。"}[res.status]||"服务暂时不可用。";
+       const reason={401:"登录已失效，请重新使用 GitHub 登录。",403:"请检查 Contents 读写权限或稍后重试。",404:"无法读取日序私库，请核对授权范围。",422:"保存未完成，请检查写入权限或稍后重试。",429:"请求较多，请稍后再试。"}[res.status]||"服务暂时不可用。";
        throw Error("GitHub "+res.status+" · "+reason)
      }
      return await res.json()
-   }catch(e){throw Error(e.message?.startsWith("GitHub ")?e.message:"暂时无法连接 GitHub，请检查网络。")}
+   }catch(e){if(e.kind||e.message===messages.expired)throw e;throw Error(e.message?.startsWith("GitHub ")?e.message:"暂时无法连接 GitHub，请检查网络。")}
    finally{clearTimeout(timer)}
  }
  async function verify(){
@@ -63,7 +177,7 @@
    return {saved:true}
  }
  async function getPending(){
-   const digest=async label=>new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(label+token)));
+   const digest=async label=>new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(label+cacheSource)));
    cacheKey="rixu.2.pending."+b64((await digest("rixu-device-v2:")).slice(0,16));
    key=await crypto.subtle.importKey("raw",await digest("rixu-private-local-v2:"),"AES-GCM",false,["encrypt","decrypt"]);
    lastCache=localStorage.getItem(cacheKey)||"";
@@ -120,7 +234,8 @@
    const entry=state==="login",again=state==="retry";
    $("resuming").hidden=entry||again;
    $("resuming").textContent=state==="check"?"正在检查这台设备的登录状态…":"正在连接私人日程…";
-   $("login").hidden=$("info").hidden=$("privacy").hidden=!entry;
+   $("accountPanel").hidden=!entry;
+   if(entry){$("github").disabled=false;$("github").textContent=needsInstall?"为日序授权 GitHub 仓库":"使用 GitHub 登录"}
    $("retry").hidden=!again;$("forget").hidden=!saved||leaving;
    $("error").textContent=msg
  }
@@ -129,13 +244,11 @@
    if(!official()){gateView("login","仅限日序正式网址使用。");return}
    restoring=true;gateView("check");
    try{
-     const v=await vault("get");
+     const v=await storedLogin();
      if(!v){saved=false;gateView("login");return}
-     saved=true;
-     const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:v.iv},v.k,v.sealed);
-     if(leaving||sessionEpoch!==epoch())return;
-     await login(null,decode.decode(plain))
-   }catch{
+     saved=true;if(leaving||sessionEpoch!==epoch())return;
+     await login(null,v)
+}catch{
      gateView("login",saved?"无法读取登录凭据，请重新登录或退出此设备。":"浏览器限制了本机存储，本次可能无法保持登录。")
    }finally{restoring=false}
  }
@@ -157,7 +270,9 @@
      }
    }
    if(!other){try{localStorage.setItem(epochKey,Date.now()+"."+Math.random())}catch{}}
-   token="";key=null;hasUnsaved=false;unlocked=false;channel?.close();frame?.remove();$("pass").value="";
+   token="";account=null;cacheSource="";key=null;hasUnsaved=false;
+   try{sessionStorage.removeItem(proofKey)}catch{}
+   unlocked=false;channel?.close();frame?.remove();$("pass").value="";
    location.replace(location.pathname+"?login="+Date.now())
  }
 
@@ -180,14 +295,16 @@ async function answer(e){
    }catch(e){channel?.postMessage({id,error:e.message||"同步失败，请重试。"})}
  }
  function reset(msg){
-   clearTimeout(handshake);token="";working=false;unlocked=false;$("enter").disabled=false;$("enter").textContent="登录日序";$("error").textContent=msg;frame?.remove();channel?.close();channel=null;key=null;lastCache="";$("gate").hidden=false;
-   if(!leaving)gateView(saved&&!msg.includes("GitHub 401")?"retry":"login",msg)
+   clearTimeout(handshake);token="";account=null;cacheSource="";working=false;unlocked=false;$("enter").disabled=false;$("enter").textContent="使用备用方式登录";$("error").textContent=msg;frame?.remove();channel?.close();channel=null;key=null;lastCache="";$("gate").hidden=false;
+   if(!leaving)gateView(saved&&!msg.includes("GitHub 401")&&!Object.values(messages).filter(m=>m!==messages.network).includes(msg)?"retry":"login",msg)
  }
- async function login(e,resume=""){
+ async function login(e,resume="",fresh=false){
    e?.preventDefault();if(working||leaving||restoring&&!resume)return;
    if(!official())return reset("仅限日序正式网址使用。");
-   token=resume||$("pass").value.trim();$("pass").value="";
-if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))return reset("请使用仅授权日序私库的精细权限令牌。");
+   account=sessionValid(resume)?resume:null;
+   token=account?account.access:(resume||$("pass").value.trim());$("pass").value="";
+   cacheSource=account?account.seed:token;
+   if(!account&&!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))return reset("请使用仅授权日序私库的精细权限令牌。");
    working=true;gateView("loading");$("enter").disabled=true;$("enter").textContent="正在连接私库…";$("error").textContent="";
    try{
      await verify();
@@ -198,8 +315,8 @@ if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))return reset("请使用仅授�
      try{pending=await getPending()}catch{if(lastCache)throw Error("本机有无法读取的离线修改。为保护原记录，请暂勿清理缓存。");cacheWarn=true}
      if(leaving||sessionEpoch!==epoch())return;
      let rememberIssue=false;
-     if(!resume){
-       if($("remember").checked){try{await keepDevice(token)}catch{rememberIssue=true}}
+     if(!resume||fresh){
+       if($("remember").checked){try{await keepDevice(account?stringify(account):token)}catch{rememberIssue=true}}
        else if(saved){await vault("delete");saved=false}
      }
      if(leaving||sessionEpoch!==epoch())return;
@@ -211,13 +328,13 @@ if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))return reset("请使用仅授�
    }catch(e){reset(e.message||"无法打开日序。")}
  }
  window.addEventListener("beforeunload",e=>{if(hasUnsaved){e.preventDefault();e.returnValue=""}});
- window.addEventListener("pagehide",e=>{if(e.persisted&&unlocked){frame.hidden=true;token="";channel?.close()}});
+ window.addEventListener("pagehide",e=>{if(e.persisted&&unlocked){frame.hidden=true;token="";account=null;channel?.close()}});
  window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
- $("login").onsubmit=login;
+ $("github").onclick=()=>beginAccount();$("login").onsubmit=login;
  $("forget").onclick=()=>logOut();$("retry").onclick=restoreDevice;
  window.addEventListener("storage",e=>{if(e.key===epochKey&&e.newValue!==sessionEpoch)logOut(true)});
  window.addEventListener("online",()=>{if(!$("retry").hidden)restoreDevice()});
- restoreDevice();
+ launch();
 
 })();
 </script></body></html>
