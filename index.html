@@ -8,14 +8,15 @@
 <style>
 *{box-sizing:border-box}body,button,input{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#192535}body{margin:0;background:#f4f7fc}main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px}section{width:min(418px,100%);border-radius:22px;background:white;padding:36px 34px;box-shadow:0 12px 45px #28477909,0 2px 8px #28477905;border:1px solid #e5eaf4}h1{font-size:25px;display:flex;align-items:center;gap:12px;margin:0 0 28px;font-weight:680;letter-spacing:.07em}svg{width:40px;height:40px;flex:none}h1 span{margin-left:auto;letter-spacing:.06em;font-size:13px;color:#64748b;font-weight:500}p{font-size:14px;color:#637186;margin:10px 0}label{display:block;font-size:14px;font-weight:550}input,button{display:block;width:100%;border-radius:11px;margin-top:9px;padding:11px 14px;border:1px solid #d8dfe9}input:focus{outline:2px solid #436ddc;outline-offset:1px}button{background:#355fc2;color:white;cursor:pointer;font-weight:550;border-color:transparent;margin:15px 0 19px}button:hover{background:#2c54ae}button:disabled{opacity:.65}summary,a{cursor:pointer;color:#3457ac;font-size:14px}details{border-top:1px solid #edf0f4;padding-top:16px}#error{color:#af3738;font-size:14px;overflow-wrap:anywhere}iframe{width:100%;height:100vh;height:100dvh;border:none;display:block;background:white;position:fixed;inset:0}small{color:#657285;display:block;font-size:13px}[hidden]{display:none!important}@media(max-width:460px){section{padding:26px 22px}}
 .trust{display:flex;align-items:center;gap:9px;margin:15px 0 8px;font-weight:500}.trust input{width:17px;height:17px;padding:0;margin:0;accent-color:#355fc2}#forget{color:#405b93;background:#edf2fc;margin-top:8px}#resuming{color:#415376;margin-bottom:16px}#error{margin:10px 0}#error:empty{display:none}#help{margin-bottom:16px}
-#github{background:#1d2737;color:#fff;margin:20px 0 14px;min-height:50px}#github:hover{background:#273650}#login{margin-top:14px}details+details{margin-top:12px}#scope{display:block;text-align:center;margin-bottom:14px}
+#github{background:#1d2737;color:#fff;margin:20px 0 14px;min-height:50px}#github:hover{background:#273650}#login{margin-top:14px}details+details{margin-top:12px}#scope{display:block;text-align:center;margin:17px 0 10px;background:#eaf0fd;border-radius:10px;padding:11px;color:#234ca3;text-decoration:none;font-weight:600}#scope:hover{background:#dce7ff}#scopeTip{line-height:1.7}#error{line-height:1.65}
 </style></head><body>
 <main id="gate"><section><h1><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#355fc2"/><path d="M10 20l7 7 13-14" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>日序<span>私人日程</span></h1>
 <div id="resuming" role="status">正在检查这台设备的登录状态…</div><div id="error" role="alert"></div><button id="retry" hidden>重试连接</button><button id="forget" hidden>退出此设备</button><div id="accountPanel" hidden>
-<p>登录后即可访问你的清单和日历。</p>
-<button id="github" type="button">使用 GitHub 登录</button>
-<p id="connectHelp" hidden>首次启用时，请在 <a href="https://app.netlify.com/projects/haleyjen-rixu-login/configuration/deploys" target="_blank" rel="noopener noreferrer">登录服务设置</a> 关联公开仓库 haleyjen/rixu 的 main 分支。已完成关联时，请等发布成功后重试。</p>
+<p id="intro">登录后即可访问你的清单和日历。</p>
 <a id="scope" target="_blank" rel="noopener noreferrer" hidden>调整 GitHub 仓库授权</a>
+<small id="scopeTip" hidden></small>
+<button id="github" type="button">使用 GitHub 登录</button>
+<p id="connectHelp" hidden>请确认网络可访问 GitHub 和 Netlify，稍后重试。</p>
 <label class="trust"><input id="remember" type="checkbox" checked>在这台私人设备保持登录</label>
 <small id="help">请只在自己的设备上勾选。你可以在日序设置里退出登录。</small>
 <details id="info"><summary>其他登录方式</summary>
@@ -37,6 +38,33 @@
  
  const authURL="https://haleyjen-rixu-login.netlify.app/auth/",proofKey="rixu.github.pending.v1";
  const messages={owner:"请使用日序所有者 haleyjen 的 GitHub 账号。",install:"首次使用，请为日序安装 GitHub 应用，只选择 rixu-data。",scope:"请把仓库授权范围设为 Only select repositories，并只勾选 rixu-data。",private:"没有找到原来的私有仓库，已暂停登录。",network:"暂时无法连接登录服务，请稍后再试。",state:"登录确认已超时，请从本页重新登录。",setup:"请重新开始 GitHub 登录。",cancel:"已取消 GitHub 授权。",restart:"设置已完成，请再次点击 GitHub 登录。",expired:"GitHub 授权已失效，请点下方按钮重新登录。",invalid:"无法完成本次登录，请重试。"};
+ 
+ const scopeText={
+   all:"日序当前获准访问全部仓库。请改为 Only select repositories，只保留 haleyjen/rixu-data。",
+   multiple:"日序获准访问多个仓库。请移除其他选择，只保留 haleyjen/rixu-data。",
+   web:"这里选成了网页仓库 rixu。请在 GitHub 把它换成 rixu-data，Netlify 的关联保持不变。",
+   other:"选中的仓库与日序的任务私库不符。请只选择 haleyjen/rixu-data。",
+   empty:"日序还看不到任务私库。请在 Select repositories 里添加 haleyjen/rixu-data，只保留这一项。",
+   write:"仓库已选对。日序缺少 Contents 读写权限，请查看是否有待确认的权限更新。",
+   additional:"仓库已选对。日序应用还申请了其他权限，登录已暂停。请勿扩大授权范围。",
+   unknown:"仓库已选对，但 GitHub 暂未返回读写权限。请稍后重试。",
+   response:"GitHub 没有返回完整仓库信息。请稍后重试，暂时不用更改设置。",
+   selection:"GitHub 没有明确返回授权范围。请稍后重试，暂时不用更改设置。",
+   id:"无法确认这次安装。请重新使用 GitHub 登录。"
+ };
+ const showScope=data=>{
+   const detail=data.detail,access=["all","multiple","web","other","empty"].includes(detail)||!Object.hasOwn(scopeText,detail);
+   const link=$("scope"),tip=$("scopeTip");
+   if(Number.isSafeInteger(data.installation)&&(access||detail==="write")){
+     link.href="https://github.com/settings/installations/"+data.installation;
+     link.hidden=false;
+     link.textContent=access?"打开日序的仓库授权设置 ↗":"查看日序的应用权限 ↗";
+     tip.textContent=access?"找到 Repository access → Only select repositories，选择 rixu-data。点 Save 后回到这里，重新登录。":"核对权限后回到这里，重新登录。";
+     tip.hidden=false
+   }
+   return Object.hasOwn(scopeText,detail)?scopeText[detail]:messages.scope
+ };
+
  let account=null,renewing=null,cacheSource="",needsInstall=false;
  const freshId=()=>b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  const challengeFor=async secret=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(secret)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -57,10 +85,8 @@
      if(!r.ok){
        const reason=Object.hasOwn(messages,data?.error)?data.error:"network";
        if(reason==="install")needsInstall=true;
-       if(reason==="scope"&&Number.isSafeInteger(data.installation)){
-         $("scope").hidden=false;$("scope").href="https://github.com/settings/installations/"+data.installation
-       }
-       throw Object.assign(Error(messages[reason]),{kind:reason})
+       const info=reason==="scope"?showScope(data):messages[reason];
+throw Object.assign(Error(info),{kind:reason})
      }
      if(action==="status"){if(data.name!=="rixu-owner"||data.version!==1)throw Error();return}
      if(!data.access||!data.refresh||!(data.expiresIn>0))throw Error();
@@ -70,7 +96,7 @@
  }
  async function beginAccount(){
    if(!official()||working||leaving||restoring)return;
-   $("connectHelp").hidden=true;$("github").disabled=true;$("github").textContent="正在连接 GitHub…";$("error").textContent="";
+   $("scope").hidden=true;$("scopeTip").hidden=true;$("connectHelp").hidden=true;$("github").disabled=true;$("github").textContent="正在连接 GitHub…";$("error").textContent="";
    try{
      await authCall("status");
      const verifier=freshId(),challenge=await challengeFor(verifier);
@@ -235,7 +261,7 @@
    $("resuming").hidden=entry||again;
    $("resuming").textContent=state==="check"?"正在检查这台设备的登录状态…":"正在连接私人日程…";
    $("accountPanel").hidden=!entry;
-   if(entry){$("github").disabled=false;$("github").textContent=needsInstall?"为日序授权 GitHub 仓库":"使用 GitHub 登录"}
+   if(entry){$("intro").hidden=!!msg;$("github").disabled=false;$("github").textContent=!$("scope").hidden?"已保存，重新登录":needsInstall?"为日序授权 GitHub 仓库":"使用 GitHub 登录"}
    $("retry").hidden=!again;$("forget").hidden=!saved||leaving;
    $("error").textContent=msg
  }
@@ -296,7 +322,7 @@ async function answer(e){
  }
  function reset(msg){
    clearTimeout(handshake);token="";account=null;cacheSource="";working=false;unlocked=false;$("enter").disabled=false;$("enter").textContent="使用备用方式登录";$("error").textContent=msg;frame?.remove();channel?.close();channel=null;key=null;lastCache="";$("gate").hidden=false;
-   if(!leaving)gateView(saved&&!msg.includes("GitHub 401")&&!Object.values(messages).filter(m=>m!==messages.network).includes(msg)?"retry":"login",msg)
+   if(!leaving)gateView(saved&&!msg.includes("GitHub 401")&&![...Object.values(messages),...Object.values(scopeText)].filter(m=>m!==messages.network).includes(msg)?"retry":"login",msg)
  }
  async function login(e,resume="",fresh=false){
    e?.preventDefault();if(working||leaving||restoring&&!resume)return;

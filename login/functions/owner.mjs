@@ -26,7 +26,7 @@ export const config = { path: "/auth/:action" };
    return valid(state)&&valid(challenge)?{step,state,challenge}:null
  }
  function minimal(p){
-   return p?.contents==="write"&&Object.keys(p).every(k=>k==="contents"||k==="metadata")
+   return p?.contents==="write"&&Object.entries(p).every(([k,level])=>k==="contents"||k==="metadata"||level==="none")
  }
  function correctApp(a){
    return a?.owner?.id===USER&&a.external_url?.replace(/\/$/,"")===HOME.slice(0,-1)&&minimal(a.permissions)&&Number.isSafeInteger(a.id)&&/^[\w-]+$/.test(a.slug||"")&&!!a.client_id&&!!a.client_secret
@@ -35,7 +35,7 @@ export const config = { path: "/auth/:action" };
    return v?.id===REPO&&v.owner?.id===USER&&v.private===true&&v.visibility==="private"&&!v.archived&&v.full_name?.toLowerCase()==="haleyjen/rixu-data"&&v.default_branch==="main"
  }
  async function github(path,{token,body,oauth=false}={}){
-   const headers={Accept:"application/json","User-Agent":"Rixu-account-login"};
+   const headers={Accept:oauth?"application/json":"application/vnd.github+json","User-Agent":"Rixu-account-login"};
    if(token)headers.Authorization="Bearer "+token;
    if(body)headers["Content-Type"]="application/json";
    const res=await fetch((oauth?GITHUB:API)+path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(12000)});
@@ -68,10 +68,26 @@ export const config = { path: "/auth/:action" };
    const installs=await github("/user/installations?per_page=100",{token});
    const found=installs.installations?.find(i=>i.account?.id===USER&&i.app_id===app.id&&!i.suspended_at);
    if(!found)return json({error:"install"},403);
-   if(found.repository_selection!=="selected"||!minimal(found.permissions)||!Number.isSafeInteger(found.id))return json({error:"scope",installation:found.id},403);
+   
+   const problem=detail=>{
+     console.info("rixu-auth-scope:"+detail);
+     return json({error:"scope",detail,installation:Number.isSafeInteger(found.id)?found.id:undefined},403)
+   };
+   if(!Number.isSafeInteger(found.id))return problem("id");
+   if(found.repository_selection==="all")return problem("all");
+   if(found.repository_selection!=="selected")return problem("selection");
    const selected=await github("/user/installations/"+found.id+"/repositories?per_page=2",{token});
-   if(selected.total_count!==1||selected.repositories?.[0]?.id!==REPO)return json({error:"scope",installation:found.id},403);
-   const repo=await github("/repos/haleyjen/rixu-data",{token});
+   if(!Array.isArray(selected?.repositories)||!Number.isSafeInteger(selected.total_count)||selected.total_count<0)return problem("response");
+   if(selected.total_count===0)return problem("empty");
+   if(selected.total_count>1||selected.repositories.length>1)return problem("multiple");
+   const only=selected.repositories[0];
+   if(!only||!Number.isSafeInteger(only.id))return problem("response");
+   if(only.id!==REPO)return problem(only.id===1520358126?"web":"other");
+   if(!found.permissions||typeof found.permissions!=="object")return problem("unknown");
+   if(found.permissions.contents!=="write")return problem("write");
+   if(!minimal(found.permissions))return problem("additional");
+
+const repo=await github("/repos/haleyjen/rixu-data",{token});
    if(!correctRepo(repo))return json({error:"private"},403);
    return json({access:token,refresh:result.refresh_token,expiresIn:result.expires_in})
  }
