@@ -1,0 +1,60 @@
+name: 日序登录连通性检查
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rixu-login-check.yml']
+permissions: {}
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 检查公开入口与跨域响应，不提交账号或交换凭据
+        shell: bash
+        run: |
+          node <<'JS'
+          const assert=require("node:assert/strict");
+           const {randomBytes}=require("node:crypto");
+           const origin="https://haleyjen.github.io",home=origin+"/rixu/",login="https://haleyjen-rixu-login.netlify.app/auth/";
+           const request=(url,options={})=>fetch(url,{redirect:"manual",signal:AbortSignal.timeout(15000),...options});
+           async function test(label,check){
+             try{await check();console.log("OK "+label)}
+             catch(e){console.log("FAIL "+label+" ("+(e.name||"request failed")+")");process.exitCode=1}
+           }
+           async function run(){
+             await test("Pages sign-in button and matching endpoint",async()=>{
+               const r=await request(home+"?account=github");console.log("Pages HTTP",r.status);assert.equal(r.status,200);
+               const html=await r.text();assert.ok(html.includes('id="github"')&&html.includes(login)&&html.includes("使用 GitHub 登录"));
+             });
+             await test("Login status from Pages origin",async()=>{
+               const r=await request(login+"status",{headers:{origin}});console.log("Status HTTP",r.status);assert.equal(r.status,200);
+               assert.equal(r.headers.get("access-control-allow-origin"),origin);
+               const data=await r.json();assert.equal(data.name,"rixu-owner");assert.equal(data.version,1)
+             });
+             for(const action of ["exchange","refresh"])await test(action+" CORS preflight",async()=>{
+               const r=await request(login+action,{method:"OPTIONS",headers:{origin,"access-control-request-method":"POST","access-control-request-headers":"content-type"}});
+               console.log(action+" OPTIONS",r.status);assert.equal(r.status,204);
+               assert.equal(r.headers.get("access-control-allow-origin"),origin);
+               assert.ok(r.headers.get("access-control-allow-methods").includes("POST"));
+               assert.ok(r.headers.get("access-control-allow-headers").toLowerCase().includes("content-type"))
+             });
+             await test("GitHub login start without signing in",async()=>{
+               const r=await request(login+"start?challenge="+randomBytes(32).toString("base64url"));
+               console.log("Start HTTP",r.status);
+               const cookie=r.headers.get("set-cookie")||"";
+               assert.ok(cookie.includes("HttpOnly")&&cookie.includes("Secure")&&cookie.includes("SameSite=Lax"));
+               if(r.status===200){
+                 const html=await r.text();
+                 assert.ok(html.includes("https://github.com/settings/apps/new?state=")&&html.includes('name="manifest"')&&html.includes("rixu-data"));
+                 console.log("Ready for owner setup")
+               }else{
+                 assert.equal(r.status,303);
+                 const target=new URL(r.headers.get("location"));
+                 assert.equal(target.origin,"https://github.com");assert.equal(target.pathname,"/login/oauth/authorize");
+                 assert.equal(target.searchParams.get("code_challenge_method"),"S256");console.log("Ready for owner authorization")
+               }
+             })
+           }
+           run().catch(()=>{console.error("Check failed");process.exitCode=1});
+          JS
