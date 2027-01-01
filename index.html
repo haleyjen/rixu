@@ -28,7 +28,7 @@
 </div>
 <button id="deviceOnly" type="button" hidden>使用本机版</button></section></main>
 <noscript>请开启 JavaScript 后使用日序。</noscript>
-<script type="text/plain" id="rixuApp"><!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="rixu" content="2.7.0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="text/plain" id="rixuApp"><!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="rixu" content="2.7.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src data:"><title>日序 · 任务与日历</title>
 <style>
 *{box-sizing:border-box}body,button,input,textarea,select{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#202738}body{margin:0;--blue:#355fc2;--muted:#687383;--line:#e7ebf0;--red:#ca4042;--soft:#eef3ff;background:white}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:.02em;font-weight:680}h2{font-size:18px}svg{height:19px;width:19px;flex:none;vertical-align:middle;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;stroke-width:1.7;fill:none}button,input,textarea,select{padding:8px 10px;border-radius:8px;border:0;background:transparent;min-width:0}button,select,input[type=checkbox],input[type=date],input[type=time]{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;white-space:nowrap}button:hover,.hover:hover{background:#edf1f6}button:disabled{opacity:.45;cursor:default}input,textarea,select{border:1px solid #dfe4ec;background:white}textarea{resize:vertical}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #668ae4;outline-offset:1px}button.icon{width:32px;min-height:32px;padding:5px;flex:none;color:var(--muted)}.blue,.icon.blue{color:var(--blue)}.red,.icon.red{color:var(--red)}.primary{color:white;background:var(--blue)}.primary:hover{background:#244aab}.muted,small{color:var(--muted);font-size:13px}.flex{display:flex;gap:8px;align-items:center}.flex>*{min-width:0}.wrap{flex-wrap:wrap}.spacer{flex:1}.between{justify-content:space-between}.stack{display:grid;gap:10px;min-width:0}.wide{width:100%}[hidden]{display:none!important}
@@ -329,13 +329,19 @@ body{--blue:#3870d8;--soft:#eef5ff}
 
 .row[data-id],.eventlink,.planLine{touch-action:pan-y pinch-zoom}
 .row.dragPicked,#app.picking .row.dragPicked{background:#e5f0ff;border-radius:8px}
-.swipeHint{position:fixed;pointer-events:none;transform:translateY(-50%);font-size:13px;color:#bd3b40;background:#fff1f1;border-radius:9px;padding:9px 10px;z-index:8}
-.swipeHint.armed{color:white;background:#d14147}
+#app{overflow-x:clip}
+[data-pane-task],.planTitle,.taskTitle{touch-action:pan-y pinch-zoom}
+.swipeAction{touch-action:manipulation;position:fixed;z-index:15;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:5px;border-radius:10px;overflow:hidden;white-space:nowrap;min-width:0;min-height:0;padding:0;background:#d53a45;color:#fff;pointer-events:none;font-size:14px;font-weight:550;user-select:none;-webkit-user-select:none;transition:background-color .12s}
+.swipeAction:hover,.swipeAction.armed{background:#c02734;color:#fff}
+.swipeAction svg{width:18px;height:18px;flex:none}
+.swipeAction.compact span{display:none}
+.swipeAction.armed svg{transform:scale(1.13)}
+
 #batchBar{flex-wrap:wrap}
 #batchBar .batchDelete{color:#bd3239;background:#ffe9eb}
 #batchBar .batchDelete:disabled{opacity:.54}
 @media(max-width:480px){#batchBar :is(.batchChange,.batchDelete) svg{display:none}#batchBar button{padding-inline:6px;font-size:13px}#batchBar{gap:2px}#batchBar .icon{width:23px}}
-@media(hover:none){#footTip{font-size:0}#footTip:not(:empty):after{content:"点标题改名 · 向右滑动删除";font-size:12px}}
+@media(hover:none){#footTip{font-size:0}#footTip:not(:empty):after{content:"点标题改名 · 右滑显示删除，滑到底直接删";font-size:12px}}
 .authorBio{padding:12px 4px 0}.authorBio strong{font-size:19px;letter-spacing:.01em}.authorBio p{font-size:15px;color:#495a73;line-height:1.85;margin-top:12px}
 .authorSupport{font-size:13px;color:#63748d;text-decoration:none;padding:8px 4px}.authorSupport:hover{color:var(--blue);text-decoration:underline}
 </style></head>
@@ -718,6 +724,7 @@ function recover(r){mutate(rs=>{for(const x of rs)if(x.id===r.id||typeof r.gone=
    state.inline=value=>{title.value=value;state.last.title=value;d.title=value;fit()};
    complete.hidden=creating;complete.checked=!!d.done;complete.setAttribute("aria-label","切换任务完成状态");
    complete.onchange=()=>{if(row(id))mark(row(id))};
+   if(!creating)head.dataset.paneTask=id;
    head.append(complete,title,star);first.append(head);
    function line(label,ico,control){
      const l=el("label","paneLine");l.append(icon(ico),el("span","",label),control);return l
@@ -725,6 +732,7 @@ function recover(r){mutate(rs=>{for(const x of rs)if(x.id===r.id||typeof r.gone=
    if(!creating){
      for(const k of state.kids){
        const block=el("div","paneLine paneChild"),tick=input("checkbox");
+       block.dataset.paneTask=k.id;
        tick.setAttribute("aria-label","切换子任务完成状态");tick.checked=!!k.done;
        tick.onchange=()=>{if(row(k.id))mark(row(k.id))};
        block.append(tick,btn(k.title,()=>openTaskPane(row(k.id)),k.done?"childDone":""));first.append(block)
@@ -1531,47 +1539,137 @@ function beginDrag(e,r,div,grip){
    window.addEventListener("pointermove",move,{passive:false});
    for(const type of ["pointerup","pointercancel","blur","keydown"])window.addEventListener(type,end,true)
  }
+ let swipeTray=null,swipeGuard=0;
+ function collapseSwipe(){
+   if(swipeTray)swipeTray.close()
+ }
+ function rightSwipe(e,line,remove,calendar=false,singleDate=false){
+   const startX=e.clientX,startY=e.clientY,began=Date.now();
+   const rect=line.getBoundingClientRect();
+   const left=clamp(rect.left,6,Math.max(6,innerWidth-96));
+   const span=calendar?Math.min(innerWidth-24,Math.max(240,rect.width)):Math.min(rect.width,innerWidth-left);
+   const threshold=clamp(span*.56,132,252);
+   const maxTravel=Math.max(86,Math.min(innerWidth-left-6,span));
+   const offset=line.style.translate,clip=line.style.clipPath;
+   let state="waiting",button=null,armed=false,dx=0,dy=0,closed=false;
+   function close(){
+     if(closed)return;
+     closed=true;button?.remove();
+     line.style.translate=offset;line.style.clipPath=clip;
+     if(swipeTray?.line===line)swipeTray=null
+   }
+   function apply(){
+     if(closed||!line.isConnected){close();return}
+     close();remove()
+   }
+   function paint(amount,ready){
+     if(!button){
+       collapseSwipe();
+       const label=singleDate?"删除本次":"删除";
+       button=btn(label,apply,"swipeAction","trash");
+       let tap=null;
+       button.addEventListener("pointerdown",ev=>{
+         if(ev.pointerType!=="touch"||!ev.isPrimary||swipeTray?.active)return;
+         tap={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+         try{button.setPointerCapture(ev.pointerId)}catch{}
+       });
+       button.addEventListener("pointercancel",()=>{tap=null});
+       button.addEventListener("pointerup",ev=>{
+         if(!tap||tap.id!==ev.pointerId)return;
+         const delta=Math.hypot(tap.x-ev.clientX,tap.y-ev.clientY);tap=null;
+         if(delta>12||closed)return;
+         ev.preventDefault();swipeGuard=Date.now()+400;apply()
+       });
+       button.setAttribute("aria-label",label);document.body.append(button);
+       swipeTray={line,button,close,active:true}
+     }
+     const height=clamp(rect.height-4,38,68),width=clamp(amount,0,maxTravel);
+     const top=clamp(rect.top+(rect.height-height)/2,4,innerHeight-height-4);
+     Object.assign(button.style,{left:left+"px",top:top+"px",height:height+"px",width:width+"px"});
+     button.classList.toggle("armed",ready);button.classList.toggle("compact",width<68);
+     button.querySelector("span").textContent=ready?"松开删除":singleDate?"删除本次":"删除";
+     if(!calendar){
+       line.style.translate=width+"px 0";line.style.clipPath="inset(0 "+width+"px 0 0)"
+     }
+   }
+   function move(ev){
+     if(closed)return false;
+     dx=ev.clientX-startX;dy=Math.abs(ev.clientY-startY);
+     if(state==="waiting"){
+       if(Math.max(Math.abs(dx),dy)<9)return false;
+       if(dx<dy*1.6||calendar&&Date.now()-began>460){state="rejected";return false}
+       state="moving";
+       if(!calendar){
+         drag="swipe-row";
+         try{line.setPointerCapture(e.pointerId)}catch{}
+         if(line.contains(document.activeElement))document.activeElement.blur()
+       }
+     }
+     if(state!=="moving")return false;
+     if(ev.cancelable)ev.preventDefault();
+     armed=dy<=Math.max(22,dx*.46)&&(dx>=threshold||dx>=76&&ev.clientX>=innerWidth-19);
+     paint(dx,armed);return true
+   }
+   function finish(drop){
+     if(state!=="moving")return false;
+     if(!calendar)drag=null;
+     swipeGuard=Date.now()+400;
+     if(closed||!drop||!line.isConnected||dx<34||dy>Math.max(22,dx*.5)){close();return true}
+     if(armed){apply();return true}
+     paint(singleDate?108:84,false);
+     swipeTray.active=false;button.style.pointerEvents="auto";
+     return true
+   }
+   return {move,finish,get rejected(){return state==="rejected"}}
+ }
+ function calendarSwipe(e,line){
+   if(e.pointerType!=="touch"||!line||e.target.closest(".resize"))return null;
+   const stamp=readEventNode(line);
+   if(!stamp)return null;
+   return rightSwipe(e,line,()=>deleteEvents([stamp]),true,!!stamp.freq&&!stamp.done)
+ }
  function swipeRow(e){
-   if(e.pointerType!=="touch"||e.button!==0||e.isPrimary===false||modal.open||drag||picking||draft||e.target.closest(".grip,button:not(.eventlink),input,select,.planRemove"))return;
-   const line=e.target.closest(".row[data-id],.planLine[data-plan],.eventlink[data-eid]");
-   if(!line||line.contains(document.activeElement)&&document.activeElement.matches("textarea,[contenteditable]"))return;
-   const id=line.dataset.id,plan=line.dataset.plan,occurrence=line.dataset.eid&&readEventNode(line);
-   if(id&&!active(row(id)))return;
-   const edge=Math.max(56,Math.min(92,line.offsetWidth*.23));
-   let started=false,mark=null,dx=0;
+   swipeGuard=0;
+   if(swipeTray?.button.contains(e.target))return;
+   if(swipeTray&&!swipeTray.active)collapseSwipe();
+   if(e.pointerType!=="touch"||e.button!==0||e.isPrimary===false||modal.open||drag||draft||e.target.closest(".grip,.planRemove,select,input:not([type=checkbox])"))return;
+   const line=e.target.closest(".row[data-id],.planLine[data-plan],.eventlink[data-eid],[data-pane-task]");
+   if(!line||e.target.closest("button")&&!line.matches(".eventlink,.paneChild"))return;
+   const id=line.dataset.id||line.dataset.paneTask,plan=line.dataset.plan,occurrence=line.dataset.eid&&readEventNode(line);
+   if(id&&!active(row(id))||!id&&!plan&&!occurrence)return;
+   const swipe=rightSwipe(e,line,()=>{
+     if(occurrence)deleteEvents([occurrence],true);
+     else if(plan)removePlan(plan);
+     else if(active(row(id)))trash(row(id))
+   },false,!!occurrence?.freq&&!occurrence.done);
    function move(ev){
      if(ev.pointerId!==e.pointerId)return;
-     dx=ev.clientX-e.clientX;const dy=Math.abs(ev.clientY-e.clientY);
-     if(!started){
-       if(Math.max(Math.abs(dx),dy)<9)return;
-       if(dx<dy*1.65)return end(null);
-       started=true;drag="swipe-row";mark=el("div","swipeHint");
-       document.body.append(mark);try{line.setPointerCapture(e.pointerId)}catch{}
-     }
-     if(ev.cancelable)ev.preventDefault();
-     const r=line.getBoundingClientRect();
-     mark.textContent=dx>=edge?"松开删除":"右滑删除";mark.classList.toggle("armed",dx>=edge);
-     Object.assign(mark.style,{top:(r.top+r.height/2)+"px",left:r.left+"px"});
-     line.style.transform="translateX("+clamp(dx,0,92)+"px)";
-     line.style.opacity=dx>=edge?".52":""
+     swipe.move(ev);if(swipe.rejected)end(null)
    }
    function end(ev){
      if(ev?.pointerId!=null&&ev.pointerId!==e.pointerId)return;
      window.removeEventListener("pointermove",move);
      for(const type of ["pointerup","pointercancel","blur"])window.removeEventListener(type,end);
-     if(!started)return;
-     mark?.remove();line.style.transform="";line.style.opacity="";drag=null;ignoreClick=Date.now()+350;
-     if(ev?.type!=="pointerup"||ev.clientX-e.clientX<edge||Math.abs(ev.clientY-e.clientY)>(ev.clientX-e.clientX)*.62||!line.isConnected)return;
-     if(occurrence)deleteEvents([occurrence],true);
-     else if(plan)removePlan(plan);
-     else if(active(row(id)))trash(row(id))
+     const up=ev?.type==="pointerup";
+     if(up&&!swipe.rejected)swipe.move(ev);
+     swipe.finish(up)
    }
    window.addEventListener("pointermove",move,{passive:false});
    for(const type of ["pointerup","pointercancel","blur"])window.addEventListener(type,end)
  }
+
  function taskGestures(){
    document.querySelector("main").addEventListener("pointerdown",dragSelectTasks,true);
    document.addEventListener("pointerdown",swipeRow,true);
+   document.addEventListener("click",e=>{
+     if(e.detail&&Date.now()<swipeGuard&&!e.target.closest(".swipeAction")){
+       e.stopImmediatePropagation();e.preventDefault()
+     }
+   },true);
+   document.addEventListener("scroll",()=>{if(swipeTray&&!swipeTray.active)collapseSwipe()},true);
+   document.addEventListener("keydown",e=>{if(e.key==="Escape")collapseSwipe()},true);
+   window.addEventListener("resize",()=>{if(swipeTray&&!swipeTray.active)collapseSwipe()});
+   window.addEventListener("blur",collapseSwipe);
    document.addEventListener("keydown",e=>{
      if(!picking||!pickedTasks.size||e.repeat||e.isComposing||modal.open||dateAnchor||drag||!["Delete","Backspace"].includes(e.key))return;
      if(e.target.closest?.("textarea,select,input:not(.pickMark),[contenteditable]"))return;
@@ -1830,6 +1928,7 @@ function beginDrag(e,r,div,grip){
    if(surface.classList.contains("timebar")&&e.pointerType==="touch"&&!forced)return;
    e.stopImmediatePropagation();
    if(e.pointerType!=="touch")e.preventDefault();
+   const swipe=calendarSwipe(e,hit);
    const timed=surface.classList.contains("column"),wrap=surface.closest(".weekwrap"),oldTop=wrap?.scrollTop||0,oldY=window.scrollY;
    const begin=e.clientX,initialY=e.clientY;
    const from=timed?colMinute(surface,initialY):0,day=surface.dataset.day;
@@ -1848,6 +1947,9 @@ function beginDrag(e,r,div,grip){
    if(hold)window.addEventListener("touchmove",avoidScroll,{passive:false});
    function draw(last){
      clearTimeout(hold);
+     if(swipe?.move(last)){
+       box.hidden=preview.hidden=bin.hidden=true;highlightEvents(base);return
+     }
      const x1=begin,y1=initialY-(wrap&&!surface.closest(".weektop")?wrap.scrollTop-oldTop:0)+oldY-window.scrollY;
      const x2=last.clientX,y2=last.clientY,dx=x2-x1,dy=y2-y1;
      let left=Math.min(x1,x2),top=Math.min(y1,y2),right=Math.max(x1,x2),bottom=Math.max(y1,y2);
@@ -1891,6 +1993,7 @@ function beginDrag(e,r,div,grip){
      const bounds=timed&&!preview.hidden?preview.getBoundingClientRect():initialBounds;
      box.remove();preview.remove();bin.hidden=true;bin.classList.remove("overBin");
      lastBoxClick=Date.now()+330;
+     if(swipe?.finish(drop))return;
      if(!drop){paintCalPick();return}
      if(moved&&action==="remove"){deleteEvents([...base.values()]);return}
      if(moved&&action==="pan"){if(pan)calendarStep(pan,true);else paintCalPick();return}
@@ -1996,7 +2099,7 @@ function beginDrag(e,r,div,grip){
  let paneDismissClick=null;
  function paneDismissal(){
    document.addEventListener("click",e=>{
-     if(!taskPane||modal.open||e.target.closest("#dialog,#paneShade,#popup,#dateFly,#toast,#eventCard"))return;
+     if(!taskPane||modal.open||e.target.closest("#dialog,#paneShade,#popup,#dateFly,#toast,#eventCard,.swipeAction"))return;
      const pane=$("taskPane");
      if(pane.contains(e.target)&&e.target.closest("input,button,textarea,select,label,.paneLine,.paneBlock"))return;
      if(taskPane.creating){
@@ -2062,7 +2165,7 @@ function renderRow(r,level=0,finished=null){
  }
 }
 function render(){
- if(!ready)return;closeDates();hideSwipeDelete();if(!isCalendar()&&eventPicking)finishCalPick();if(eventCard&&!eventCard.preparing)dismissCard();
+ if(!ready)return;collapseSwipe();closeDates();hideSwipeDelete();if(!isCalendar()&&eventPicking)finishCalPick();if(eventCard&&!eventCard.preparing)dismissCard();
  const oldView=listRoot.querySelector(".weekwrap"),position=oldView?{top:oldView.scrollTop,left:oldView.scrollLeft,key:oldView.dataset.view}:null;
  needsRender=false;drawNav();listRoot.replaceChildren();miniState();
  const q=searchValue(),cal=tab==="calendar"&&!q,stats=tab==="stats"&&!q,records=filtered();
@@ -2407,7 +2510,7 @@ function colMinute(col,y,max=1425){return clamp(Math.floor((y-col.getBoundingCli
    try{origin.setPointerCapture(e.pointerId)}catch{}
    const valid=ev=>e.pointerId==null||ev.pointerId===e.pointerId;
    function auto(){
-     tick=0;if(stopped||!started||!wrap||!wrap.isConnected)return;
+     tick=0;if(stopped||!started||!wrap||!wrap.isConnected||swipeTray?.active)return;
      const view=wrap.getBoundingClientRect(),head=wrap.querySelector(".weektop")?.getBoundingClientRect(),x=prev.clientX,y=prev.clientY;
      const top=Math.max(head?.bottom||0,view.top),bottom=Math.min(view.bottom,innerHeight);
      const speed=(v,lo,hi)=>v<lo||v>hi?0:v<lo+32?-Math.ceil((lo+32-v)*.31):v>hi-32?Math.ceil((v-hi+32)*.31):0;
@@ -2442,7 +2545,8 @@ function colMinute(col,y,max=1425){return clamp(Math.floor((y-col.getBoundingCli
    e.stopPropagation();const resize=e.target.classList.contains("resize"),wrap=b.closest(".weekwrap"),home=b.closest(".column");
    const initial=b.getBoundingClientRect(),offset=home?e.clientY-initial.top:0,span=a.r.start?minutes(a.r.end)-minutes(a.r.start):60;
    const tag=dragTag(),ghost=el("div","rubber movingEvent"),startedAt=Date.now(),bin=$("dropDelete");
-   let overBin=false,leftSwipe=false,rightSwipe=false;
+   const swipe=calendarSwipe(e,b);
+   let overBin=false,leftSwipe=false;
    ghost.style.setProperty("--color",listColor(a.r.group));
    let target,when,start,end,box,added=false;
    drag=a.r.id;
@@ -2452,6 +2556,9 @@ function colMinute(col,y,max=1425){return clamp(Math.floor((y-col.getBoundingCli
      tag.hide()
    }
    function moving(ev){
+     if(swipe?.move(ev)){
+       clear();target=null;bin.hidden=true;b.style.opacity="";b.style.pointerEvents="";return
+     }
      b.style.opacity=".25";b.style.pointerEvents="none";
      if(!resize){
        bin.hidden=false;
@@ -2459,10 +2566,7 @@ function colMinute(col,y,max=1425){return clamp(Math.floor((y-col.getBoundingCli
        overBin=ev.clientX>=hit.left&&ev.clientX<=hit.right&&ev.clientY>=hit.top&&ev.clientY<=hit.bottom;
        bin.classList.toggle("overBin",overBin);
        leftSwipe=e.pointerType==="touch"&&e.clientX-ev.clientX>45&&Math.abs(ev.clientY-e.clientY)<22&&Date.now()-startedAt<350;
-       rightSwipe=e.pointerType==="touch"&&ev.clientX-e.clientX>=60&&Math.abs(ev.clientY-e.clientY)<27&&Date.now()-startedAt<425;
-       bin.classList.toggle("overBin",overBin||rightSwipe);
-       bin.querySelector("span").textContent=rightSwipe?"松开删除":"拖到此处删除";
-       if(overBin||leftSwipe||rightSwipe){clear();target=null;return}
+       if(overBin||leftSwipe){clear();target=null;return}
      }
      const found=resize?home:document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-day]");
      if(found!==target){clear();target=found}
@@ -2486,8 +2590,8 @@ function colMinute(col,y,max=1425){return clamp(Math.floor((y-col.getBoundingCli
    }
    trackCal(e,moving,(drop,moved)=>{
      b.style.opacity="";b.style.pointerEvents="";clear();tag.remove();bin.hidden=true;bin.classList.remove("overBin");
-     bin.querySelector("span").textContent="拖到此处删除";
-     if(drop&&moved&&(overBin||leftSwipe||rightSwipe)){ignoreClick=Date.now()+350;if(overBin||rightSwipe)deleteEvents([stampEvent(a.r,a.day)]);else revealDelete(b,a);return}
+     if(swipe?.finish(drop))return;
+     if(drop&&moved&&(overBin||leftSwipe)){ignoreClick=Date.now()+350;if(overBin)deleteEvents([stampEvent(a.r,a.day)]);else revealDelete(b,a);return}
      if(moved){ignoreClick=Date.now()+320;if(drop&&target)shiftEvent(a,when,start,end,"",box)}
    },wrap)
  }
@@ -2663,7 +2767,7 @@ function aboutAuthor(){
  bio.append(el("strong","","Haley Jen"),el("p","","我做日序，是想把每天要做的事、每周的计划和日历放在一起。希望你也能用它，给自己留出更多专心做事的时间。"));
  const tip=el("a","authorSupport","打赏 · 前往哔哩哔哩");
  tip.href="https://space.bilibili.com/3546900949108817";tip.target="_blank";tip.rel="noopener noreferrer";
- p.append(bio,el("small","muted","日序 2.7"),el("hr"),actions(btn("返回设置",options,"blue"),tip))
+ p.append(bio,el("small","muted","日序 2.7.1"),el("hr"),actions(btn("返回设置",options,"blue"),tip))
 }
 function ownerLogin(){
  finishEdit();
@@ -2672,7 +2776,7 @@ function ownerLogin(){
 }
 function options(){
  const p=panel("日序设置");
- p.append(el("p","muted",localMode?"日序 2.7 · 数据只保存在当前浏览器，清除网站数据前请先导出备份。":"日序 2.7 · GitHub 私库同步 · "+(remembered?"已在本机保持登录":"仅本次登录")),btn("自定义快捷方式",shortcutPanel,"menurow","settings"),btn("管理清单",listSettings,"menurow","edit"),...(localMode?[]:[btn("立即同步",()=>{closeDialog();sync()},"menurow","refresh")]),btn("导出任务备份",backup,"menurow","backup"),btn("从备份合并",()=>$("importFile").click(),"menurow","upload"),btn("导出日历文件 .ics",exportEvents,"menurow","calendar"));
+ p.append(el("p","muted",localMode?"日序 2.7.1 · 数据只保存在当前浏览器，清除网站数据前请先导出备份。":"日序 2.7.1 · GitHub 私库同步 · "+(remembered?"已在本机保持登录":"仅本次登录")),btn("自定义快捷方式",shortcutPanel,"menurow","settings"),btn("管理清单",listSettings,"menurow","edit"),...(localMode?[]:[btn("立即同步",()=>{closeDialog();sync()},"menurow","refresh")]),btn("导出任务备份",backup,"menurow","backup"),btn("从备份合并",()=>$("importFile").click(),"menurow","upload"),btn("导出日历文件 .ics",exportEvents,"menurow","calendar"));
  if(Object.keys(prefs().mergeHistory||{}).length)p.append(btn("自动合并记录",mergeLog,"menurow","copy"));
  if(legacyRaw){p.append(btn("清理本机旧版缓存",()=>{
     const d=panel("仅清理 1.x 旧版缓存");d.append(el("p","","请先确认旧版数据已转入并完成同步。此操作只删除当前浏览器的旧版记录，无法撤销。"),actions(btn("取消",options),btn("下载旧版备份并清理",async()=>{
@@ -2680,7 +2784,7 @@ function options(){
       try{const old=await rpc("legacy");if(!old?.rows)throw Error("没有旧版数据");download("日序-旧版备份.json",str({format:"rixu-local",version:1,records:old.rows}));await rpc("removeOld",{snapshot:old});legacyRaw="";legacyProblem="";closeDialog();chromeStatus();notify("已清理旧版缓存")}catch(e){notify(e.message)}
     },"red")))
  },"menurow red","trash"))}
- p.append(el("hr"),btn("快捷键说明",()=>{const box=panel("任务操作");for(const [k,n] of [["↑ / ↓","切换任务或清单"],["Alt + ↑ / ↓","移动任务或清单"],["选中拖动手柄后按 ↑ / ↓","调整任务顺序"],["单击标题","编辑标题"],["单击行内空白","展开或收起任务详情"],["拖动空白处","多选任务，按 Delete 删除"],["手机右滑","删除，可撤销"],["Shift + 单击","连续选择多项任务"],["Ctrl / ⌘ + 单击","逐项选择任务"],["双击任务","编辑详情"],["右键","子任务、重复、删除"],["按下再松开 Ctrl 或 ⌘","下一条"],["Ctrl + Shift 或 ⌘ + Shift","新建子任务"],["Enter","新建同级任务"],["Esc","保存并退出"],["Tab / Shift + Tab","缩进 / 提升级别"],["Ctrl 或 ⌘ + K","搜索任务"]]){const line=el("div","flex between wrap");line.append(el("span","",k),el("span","muted",n));box.append(line)}},"menurow","all"),btn("关于作者",aboutAuthor,"menurow authorEntry","author"));
+ p.append(el("hr"),btn("快捷键说明",()=>{const box=panel("任务操作");for(const [k,n] of [["↑ / ↓","切换任务或清单"],["Alt + ↑ / ↓","移动任务或清单"],["选中拖动手柄后按 ↑ / ↓","调整任务顺序"],["单击标题","编辑标题"],["单击行内空白","展开或收起任务详情"],["拖动空白处","多选任务，按 Delete 删除"],["手机右滑","短滑显示删除，滑到底松开删除，可撤销"],["Shift + 单击","连续选择多项任务"],["Ctrl / ⌘ + 单击","逐项选择任务"],["双击任务","编辑详情"],["右键","子任务、重复、删除"],["按下再松开 Ctrl 或 ⌘","下一条"],["Ctrl + Shift 或 ⌘ + Shift","新建子任务"],["Enter","新建同级任务"],["Esc","保存并退出"],["Tab / Shift + Tab","缩进 / 提升级别"],["Ctrl 或 ⌘ + K","搜索任务"]]){const line=el("div","flex between wrap");line.append(el("span","",k),el("span","muted",n));box.append(line)}},"menurow","all"),btn("关于作者",aboutAuthor,"menurow authorEntry","author"));
  if(!localMode)p.append(btn("退出登录",lock,"menurow red","exit"));
  else if(canLogin)p.append(btn("站主登录 · 私库同步",ownerLogin,"menurow","exit"))
 }
