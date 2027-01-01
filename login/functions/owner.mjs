@@ -34,15 +34,27 @@ export const config = { path: "/auth/:action" };
  function correctRepo(v){
    return v?.id===REPO&&v.owner?.id===USER&&v.private===true&&v.visibility==="private"&&!v.archived&&v.full_name?.toLowerCase()==="haleyjen/rixu-data"&&v.default_branch==="main"
  }
+ 
+ const opaque=v=>typeof v==="string"&&v.length>=20&&v.length<=8192&&/^[\x21-\x7e]+$/.test(v);
+ const authProblem=(error,status=401)=>{
+   console.info("rixu-auth-result:"+error);
+   return json({error},status)
+ };
  async function github(path,{token,body,oauth=false}={}){
-   const headers={Accept:oauth?"application/json":"application/vnd.github+json","User-Agent":"Rixu-account-login"};
+   const headers={Accept:"application/json","User-Agent":"Rixu-account-login"};
    if(token)headers.Authorization="Bearer "+token;
-   if(body)headers["Content-Type"]="application/json";
-   const res=await fetch((oauth?GITHUB:API)+path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(12000)});
-   if(!res.ok)throw Object.assign(Error("GitHub request failed"),{code:res.status});
+   if(body)headers["Content-Type"]=oauth?"application/x-www-form-urlencoded":"application/json";
+   const data=body?(oauth?new URLSearchParams(body).toString():JSON.stringify(body)):undefined;
+   const res=await fetch((oauth?GITHUB:API)+path,{method:body?"POST":"GET",headers,body:data,redirect:"error",signal:AbortSignal.timeout(12000)});
+   if(!res.ok){
+     const phase=oauth?"grant":path==="/user"?"identity":path.startsWith("/user/installations?")?"installations":path.startsWith("/user/installations/")?"selection":path.startsWith("/repos/")?"dataRepo":"registration";
+     console.info("rixu-auth-http:"+phase+":"+res.status);
+     throw Object.assign(Error("GitHub request failed"),{code:res.status,phase})
+   }
    return res.json()
  }
- function setup(challenge){
+
+function setup(challenge){
    const state=random();
    const manifest={name:"Rixu-haleyjen-"+state.slice(0,6).replace(/[^a-z0-9]/gi,"x"),url:HOME,public:false,default_permissions:{contents:"write"},default_events:[],hook_attributes:{active:false,url:ENDPOINT+"disabled"},callback_urls:[CALLBACK],redirect_url:ENDPOINT+"register",setup_url:ENDPOINT+"installed",request_oauth_on_install:false,description:"为 haleyjen 登录日序及同步私人任务。安装时只选择 rixu-data。"};
    return page("首次连接 GitHub",`<p>只需设置一次。请使用 <b>haleyjen</b>，在下一页点 <b>Create GitHub App</b>。安装时选择 <b>Only select repositories</b>，只勾选 <b>rixu-data</b>。</p><p>以后直接用 GitHub 账号登录。</p><form action="${GITHUB}/settings/apps/new?state=${state}" method="post"><input type="hidden" name="manifest" value="${html(JSON.stringify(manifest))}"><button>前往 GitHub 确认</button></form>`,`register.${state}.${challenge}`)
@@ -57,13 +69,23 @@ export const config = { path: "/auth/:action" };
    return jump(GITHUB+"/login/oauth/authorize?"+qs,`oauth.${state}.${challenge}`)
  }
  async function exchange(app,params,mode){
+   
    const fresh=mode==="exchange";
-   if(fresh&&(!valid(params.verifier)||!credential(params.code))||!fresh&&!credential(params.refresh))return json({error:"invalid"},400);
-   const body={client_id:app.client_id,client_secret:app.client_secret,...(fresh?{code:params.code,code_verifier:params.verifier,redirect_uri:CALLBACK,repository_id:REPO}:{grant_type:"refresh_token",refresh_token:params.refresh})};
+   if(fresh&&(!valid(params.verifier)||!credential(params.code))||!fresh&&!opaque(params.refresh))return json({error:"invalid"},400);
+   // Verify the GitHub App installation, including the full repository selection,
+   // before delivering a session to the owner's browser.
+   const body={client_id:app.client_id,client_secret:app.client_secret,...(fresh?{code:params.code,code_verifier:params.verifier,redirect_uri:CALLBACK}:{grant_type:"refresh_token",refresh_token:params.refresh})};
    const result=await github("/login/oauth/access_token",{body,oauth:true});
-   if(!credential(result.access_token)||!credential(result.refresh_token)||!(result.expires_in>0))return json({error:"expired"},401);
+   if(result.error){
+     const known={incorrect_client_credentials:"client",bad_verification_code:"badCode",redirect_uri_mismatch:"redirect",bad_refresh_token:"expired",invalid_grant:"badGrant",incorrect_code_verifier:"proof",code_verifier_mismatch:"proof",unverified_user_email:"email",invalid_scope:"scopeRequest",slow_down:"slow",rate_limit_exceeded:"slow"};
+     return authProblem(Object.hasOwn(known,result.error)?known[result.error]:"provider")
+   }
+   if(!opaque(result.access_token))return authProblem("missingAccess",502);
+   const rotating=result.expires_in!=null||result.refresh_token!=null;
+   if(rotating&&(!opaque(result.refresh_token)||!Number.isFinite(Number(result.expires_in))||Number(result.expires_in)<=0))return authProblem("incomplete",502);
    const token=result.access_token;
-   const user=await github("/user",{token});
+
+const user=await github("/user",{token});
    if(user.id!==USER)return json({error:"owner"},403);
    const installs=await github("/user/installations?per_page=100",{token});
    const found=installs.installations?.find(i=>i.account?.id===USER&&i.app_id===app.id&&!i.suspended_at);
@@ -89,7 +111,7 @@ export const config = { path: "/auth/:action" };
 
 const repo=await github("/repos/haleyjen/rixu-data",{token});
    if(!correctRepo(repo))return json({error:"private"},403);
-   return json({access:token,refresh:result.refresh_token,expiresIn:result.expires_in})
+   return json({access:token,refresh:rotating?result.refresh_token:null,expiresIn:rotating?Number(result.expires_in):null})
  }
  async function handle(req,context){
    const url=new URL(req.url),p=url.searchParams,route=url.pathname.replace(/\/$/,"").split("/").pop();
@@ -101,7 +123,7 @@ const repo=await github("/repos/haleyjen/rixu-data",{token});
        if(req.headers.get("origin")!==CLIENT)return new Response(null,{status:403,headers:safe});
        if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
        if(req.method!=="POST"||!req.headers.get("content-type")?.startsWith("application/json"))return json({error:"invalid"},400);
-       if(Number(req.headers.get("content-length"))>4096)return json({error:"invalid"},413)
+       if(Number(req.headers.get("content-length"))>10240)return json({error:"invalid"},413)
      }else if(req.method!=="GET"||!["start","register","installed","callback"].includes(route))return new Response("Not found",{status:404,headers:safe});
      const state=p.get("state"),code=p.get("code"),flow=flowOf(req);
      if(route==="callback"){
@@ -114,7 +136,7 @@ const repo=await github("/repos/haleyjen/rixu-data",{token});
      if(external){
        if(!app)return json({error:"setup"},409);
        const raw=await req.text();
-       if(raw.length>4096)return json({error:"invalid"},413);
+       if(raw.length>10240)return json({error:"invalid"},413);
        let data;try{data=JSON.parse(raw)}catch{return json({error:"invalid"},400)}
        if(!data)return json({error:"invalid"},400);
        return await exchange(app,data,route)
@@ -141,7 +163,12 @@ const repo=await github("/repos/haleyjen/rixu-data",{token});
      }
      return fail("restart")
    }catch(e){
-     if(external)return e.code===401?json({error:"expired"},401):json({error:"network"},502);
+     if(external){
+       if(e.code===401)return authProblem(e.phase==="grant"?"client":"tokenRejected");
+       if(e.code===429)return authProblem("slow",429);
+       if(e.code===403||e.code===404)return authProblem(e.phase==="dataRepo"?"private":"metadata",403);
+       return authProblem("network",502)
+     }
      return fail("network")
    }
  }

@@ -37,7 +37,8 @@
  function stringify(x){return JSON.stringify(x)}
  
  const authURL="https://haleyjen-rixu-login.netlify.app/auth/",proofKey="rixu.github.pending.v1";
- const messages={owner:"请使用日序所有者 haleyjen 的 GitHub 账号。",install:"首次使用，请为日序安装 GitHub 应用，只选择 rixu-data。",scope:"请把仓库授权范围设为 Only select repositories，并只勾选 rixu-data。",private:"没有找到原来的私有仓库，已暂停登录。",network:"暂时无法连接登录服务，请稍后再试。",state:"登录确认已超时，请从本页重新登录。",setup:"请重新开始 GitHub 登录。",cancel:"已取消 GitHub 授权。",restart:"设置已完成，请再次点击 GitHub 登录。",expired:"GitHub 授权已失效，请点下方按钮重新登录。",invalid:"无法完成本次登录，请重试。"};
+ const messages={
+  client:"日序与 GitHub 的应用配置不匹配。请勿重新安装，错误码 A1。",badCode:"这次登录确认已用过或过期。请从当前页面重新登录，避免同时打开多个登录页。",redirect:"日序回调地址不匹配，请勿修改仓库授权，错误码 A2。",proof:"登录校验失败，请在同一浏览器重新打开日序。",email:"请先在 GitHub 验证账号邮箱。",badGrant:"GitHub 未接受本次登录确认，请重新登录。",scopeRequest:"GitHub 未接受日序的登录参数，错误码 A3。",provider:"GitHub 暂时未完成授权，错误码 A4。",slow:"GitHub 暂时限制请求，请稍后再试。",missingAccess:"GitHub 暂未返回登录凭据，错误码 A5。",incomplete:"GitHub 返回的续期信息不完整，错误码 A6。",tokenRejected:"GitHub 暂未接受刚签发的登录凭据，错误码 A7。",metadata:"GitHub 暂未允许核对安装信息，错误码 A8。",owner:"请使用日序所有者 haleyjen 的 GitHub 账号。",install:"首次使用，请为日序安装 GitHub 应用，只选择 rixu-data。",scope:"请把仓库授权范围设为 Only select repositories，并只勾选 rixu-data。",private:"没有找到原来的私有仓库，已暂停登录。",network:"暂时无法连接登录服务，请稍后再试。",state:"登录确认已超时，请从本页重新登录。",setup:"请重新开始 GitHub 登录。",cancel:"已取消 GitHub 授权。",restart:"设置已完成，请再次点击 GitHub 登录。",expired:"GitHub 授权已失效，请点下方按钮重新登录。",invalid:"无法完成本次登录，请重试。"};
  
  const scopeText={
    all:"日序当前获准访问全部仓库。请改为 Only select repositories，只保留 haleyjen/rixu-data。",
@@ -68,7 +69,7 @@
  let account=null,renewing=null,cacheSource="",needsInstall=false;
  const freshId=()=>b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  const challengeFor=async secret=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(secret)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
- const sessionValid=s=>!!s&&s.v===3&&typeof s.access==="string"&&typeof s.refresh==="string"&&s.refresh.length>=20&&s.access.length>=20&&Number.isFinite(s.until)&&/^[A-Za-z0-9_-]{43}$/.test(s.seed);
+ const sessionValid=s=>!!s&&s.v===3&&typeof s.access==="string"&&(s.refresh===null&&s.until===Number.MAX_SAFE_INTEGER||typeof s.refresh==="string"&&s.refresh.length>=20)&&s.access.length>=20&&Number.isFinite(s.until)&&/^[A-Za-z0-9_-]{43}$/.test(s.seed);
  async function storedLogin(){
    const v=await vault("get");if(!v)return null;
    const plain=decode.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:v.iv},v.k,v.sealed));
@@ -89,7 +90,9 @@
 throw Object.assign(Error(info),{kind:reason})
      }
      if(action==="status"){if(data.name!=="rixu-owner"||data.version!==1)throw Error();return}
-     if(!data.access||!data.refresh||!(data.expiresIn>0))throw Error();
+     if(typeof data.access!=="string"||data.access.length<20)throw Error();
+     if(data.expiresIn===null&&data.refresh===null)return {v:3,access:data.access,refresh:null,until:Number.MAX_SAFE_INTEGER};
+     if(!data.refresh||!(data.expiresIn>0))throw Error();
      return {v:3,access:data.access,refresh:data.refresh,until:Date.now()+data.expiresIn*1000}
    }catch(e){if(e.kind)throw e;throw Object.assign(Error(messages.network),{kind:"network"})}
    finally{clearTimeout(timer)}
@@ -133,6 +136,7 @@ throw Object.assign(Error(info),{kind:reason})
  }
  async function renew(force=false){
    if(!account||!force&&Date.now()+120000<account.until)return;
+   if(!account.refresh)throw Error(messages.expired);
    if(renewing)return renewing;
    async function action(){
      if(leaving||sessionEpoch!==epoch())throw Error(messages.expired);
