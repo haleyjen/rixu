@@ -1,0 +1,25 @@
+[build]
+  publish = "login/public"
+  functions = "login/functions"
+  command = "node --check login/functions/owner.mjs"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[context.deploy-preview]
+  command = "exit 1"
+
+[context.branch-deploy]
+  command = "exit 1"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Cache-Control = "no-store"
