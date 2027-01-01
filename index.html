@@ -1,395 +1,136 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f5f7fb">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="rixu-version" content="1.1.1">
-<meta name="rixu-local" content="planner-1">
-<title>日序 · 个人任务管理</title>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#f4f7fc"><title>日序 · 登录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233856bd'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M8 16l5 5 11-11'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body,button,input,select,textarea{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1a2438}body,h1,h2,p{margin:0}body{--blue:#3856bd;--line:#e6eaf1;--muted:#616f86;background:#fff}button,input,textarea,select{background:transparent;border:0;border-radius:9px;padding:8px 11px;min-width:0}button,select,input[type=checkbox]{cursor:var(--cursor-action,pointer)}button{font-size:14px}button:hover{background:#e9effb}button:disabled{opacity:.55;cursor:default}input,select,textarea{background:white;border:1px solid #dbe1ea}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #617fed;outline-offset:1px}svg{width:19px;height:19px;flex:none;vertical-align:-4px}.primary{background:var(--blue);color:#fff}.primary:hover{background:#2646ac}#shell{display:grid;grid-template-columns:232px minmax(320px,1fr) 245px;min-height:655px;max-width:1620px;margin:auto}aside{background:#f5f7fb;padding:22px 16px;display:flex;flex-direction:column;gap:15px;border-right:1px solid var(--line)}#brand{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:750;text-align:left;padding:5px 10px}#brand b{background:var(--blue);border-radius:11px;display:grid;place-items:center;width:34px;height:34px;color:white}nav{display:grid;gap:3px}nav button,#sync{display:flex;align-items:center;gap:12px;color:#435169;text-align:left;padding:10px 12px;font-size:15px}nav button.active,.selected{background:#e3eafa;color:#2645a4;font-weight:650}nav em{font:inherit;font-size:13px;margin-left:auto}nav h3{font-size:13px;color:var(--muted);margin:18px 0 6px 12px;font-weight:500}#sync{margin-top:auto;font-size:14px;color:var(--blue);overflow-wrap:anywhere}main{padding:46px clamp(22px,4vw,72px);min-width:0}header,.flex{display:flex;gap:9px;align-items:center}.space{justify-content:space-between}.wrap{flex-wrap:wrap}h1{font-size:29px;letter-spacing:1px;line-height:1.35}h2{font-size:16px;margin:22px 0 10px}small,.meta,#dateText,label,.quiet{color:var(--muted);font-size:14px}#dateText{margin:5px 0 0}#quick{margin:23px 0 14px;padding:6px;border-radius:13px;border:1px solid #d7deeb;box-shadow:0 4px 12px #23356308}#quick input{flex:1;border:0;outline:0;padding:6px}#quick:focus-within{border-color:var(--blue)}#count{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 0 8px}.row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);min-width:0}.row .body{flex:1;min-width:0;cursor:var(--cursor-action,pointer);overflow-wrap:anywhere}.row .body>span{display:block;white-space:pre-wrap}.row>button{padding:4px 6px;color:#758199;flex-shrink:0}.row>button.star{color:#ac6700}.box{appearance:none;border-radius:50%;width:20px;height:20px;margin:3px 0 0;padding:0;border:1.6px solid #97a5be;flex-shrink:0}.box:checked{background:#4461c4;border-color:#4461c4}.box:checked:after{content:"";display:block;width:5px;height:10px;margin:1px auto;border:solid white;border-width:0 2px 2px 0;transform:rotate(43deg)}.done .body>span{text-decoration:line-through;color:#768397}.meta{margin-top:3px;font-size:13px}.overdue,.danger{color:#b34327}.step{display:flex;align-items:start;gap:8px;overflow-wrap:anywhere;margin-top:7px}.step input{width:16px;height:16px;flex:none;accent-color:var(--blue)}.step:has(:checked){text-decoration:line-through}#empty{padding:36px 0 16px;color:var(--muted);text-align:center}#examples{margin-top:26px}.example{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.example div{flex:1}.example button,#backup{color:var(--blue);background:#eef2fc}section{padding:46px 18px 24px 2px}.panel{border:1px solid var(--line);border-radius:15px;margin-bottom:20px;padding:14px}.panel h2{margin:0 0 12px;font-size:15px}#calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 1px;margin-top:14px;text-align:center;font-size:13px;color:var(--muted)}#calendar button{padding:3px 0;font-size:13px;border-radius:6px;position:relative}#calendar .today{background:var(--blue);color:#fff}#calendar .marked:after{content:"";position:absolute;background:currentColor;width:3px;height:3px;bottom:1px;left:45%;border-radius:50%}#timer{font-size:34px;margin:8px 0 16px;font-variant-numeric:tabular-nums}dialog{border:1px solid var(--line);padding:24px;border-radius:19px;width:min(465px,94vw);box-shadow:0 25px 70px #17234120;max-height:90dvh}dialog::backdrop{background:#18294752}dialog h2{font-size:20px;margin:0}dialog p,dialog label{margin:12px 0;display:block;font-size:14px}dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:4px}dialog .flex label{flex:1;min-width:115px;margin:0}dialog textarea{resize:vertical}dialog footer{display:flex;gap:9px;justify-content:flex-end;margin-top:19px}dialog button{padding:9px 12px}dialog hr{border:none;border-top:1px solid var(--line);margin:18px 0}#info{background:#eef3ff;color:#2f488b;padding:12px;margin:12px 0;border-radius:9px;overflow-wrap:anywhere}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:25px;max-width:90vw;border-radius:12px;padding:12px 17px;background:#192840;color:white;font-size:14px;z-index:20}#details{overflow-wrap:anywhere;white-space:pre-wrap;max-height:42vh;overflow:auto;font-size:14px;background:#f5f7fb;padding:12px;border-radius:9px}.phone{display:none}a{color:var(--blue)}#summary{margin-top:20px}progress{accent-color:var(--blue);width:100%;height:10px}#shade{position:fixed;inset:0;background:#0004;z-index:2}[hidden]{display:none!important}
-@media(max-width:1050px){#shell{grid-template-columns:210px minmax(0,1fr)}section{grid-column:2;display:flex;gap:18px;padding:0 25px}section .panel{min-width:208px}main{padding:30px 25px}aside{grid-row:1/3}}
-@media(max-width:735px){#shell{display:block}.phone{display:block}aside{position:fixed;inset:0 auto 0 0;width:255px;z-index:3;display:none;overflow:auto;padding:16px}aside.open{display:flex}main{padding:21px 17px 10px}section{padding:6px 17px 40px;display:grid;grid-template-columns:1fr}section .panel{margin-bottom:0}h1{font-size:23px}#dateText{font-size:13px}#mobileSync{font-size:13px;max-width:126px;overflow-wrap:anywhere;color:var(--blue);margin-left:auto}#quick{margin-top:18px}.row{gap:8px}.row>button{padding:5px}dialog{padding:17px}.row .body{padding:2px 0}input.box{width:22px;height:22px}.box:checked:after{margin-top:2px}}
-.warn{background:#fff1d6;color:#854520;border-radius:10px;padding:12px;margin:17px 0;font-size:14px}.rxversion{font-variant-numeric:tabular-nums}.row .body,.row .step,nav button{overflow-wrap:anywhere}.row{align-items:flex-start}.row>button{min-width:30px}aside #sync{margin-top:20px;color:#3954ae;border-top:1px solid var(--line);border-radius:0;justify-content:space-between}.foot{font-size:13px;color:var(--muted);margin:0 11px 10px}.panel label{margin:0}#localbar{display:flex;flex-direction:column;margin-top:auto}#dateText{overflow-wrap:anywhere}#settings{color:#1a2438;background:#fff}#settings p{line-height:1.7}#settings small{display:block;margin:10px 0}#month{font-size:15px}.quiet{line-height:1.6}#showUpdate{text-align:left;color:#3552b5;background:#eff3ff}#updateMsg{overflow-wrap:anywhere}dialog:not([open]){display:none}
-@media(min-width:1051px){#shell{min-height:max(700px,100dvh)}}
-@media(max-width:735px){#shell{min-height:auto}#mobileSync{white-space:nowrap}#title{overflow-wrap:anywhere}#quick{gap:4px}button{min-height:38px}.row>button{min-width:34px}#calendar button{min-height:36px}#steps{max-height:22vh}#note{max-height:23vh}}
-@media(prefers-color-scheme:dark){body,#settings,#editor{background:#191c24;color:#e1e5ef;--muted:#b4bdd0;--blue:#4966c6;--line:#343b4a}body,button,input,select,textarea,nav button{color:#e1e5ef}aside{background:#20242f}input,textarea,select{background:#202531;border-color:#414a59;color-scheme:dark}#quick{border-color:#424c66;background:#202531}#quick input{background:none}button:hover,.selected,nav button.active,#showUpdate,.example button,#backup,#info{background:#2c385d;color:#c6d4ff}#calendar,aside #sync,#mobileSync{color:#b7c9ff}.overdue,.danger{color:#ffac99}.row>button.star{color:#f4be65}.row>button{color:#bbc4d8}.done .body>span{color:#919db5}}
-</style>
-<div id="rixuApp" lang="zh-CN">
-<div id="shade" hidden></div><div id="shell">
-<aside id="side"><button id="brand"><b>✓</b>日序</button><input id="search" type="search" placeholder="搜索任务" aria-label="搜索任务"><nav id="nav"></nav><div id="localbar"><button id="sync">本地保存与更新</button><div id="localStatus" class="foot"></div></div></aside>
-<main>
-<header><button id="menu" class="phone" aria-label="菜单">☰</button><div><h1 id="title">今天</h1><p id="dateText"></p></div><button class="phone" id="mobileSync">本地设置</button></header>
-<div id="caution" class="warn" role="alert" hidden></div>
-<div id="newVersion" class="flex space" style="padding-top:14px" hidden><small id="newText"></small><button id="refreshNow" class="primary">更新</button></div>
-<form id="quick" class="flex"><input id="entry" autocomplete="off" maxlength="600" placeholder="添加任务，按回车继续" aria-label="新任务"><button class="primary">添加</button></form>
-<div class="flex space" id="sortrow"><small aria-live="polite" id="progress"></small><select id="sort" aria-label="排序"><option>添加顺序</option><option>按日期</option><option>重要优先</option></select></div>
-<div id="summary"></div><div id="list"></div><div id="examples"></div>
-</main>
-<section>
-<div class="panel"><div class="flex space"><button id="prev" aria-label="上月">‹</button><strong id="month"></strong><button id="next" aria-label="下月">›</button></div><div role="group" aria-label="按日期查看任务" id="calendar"></div></div>
-<div class="panel"><h2>专注计时</h2><div id="timer">25:00</div><div class="flex"><button class="primary" id="start">开始</button><button id="reset">重置</button></div></div>
-</section></div>
-<dialog id="editor">
-<form id="editForm"><div class="flex space"><h2 id="editHead">编辑任务</h2><button id="cancel" type="button">取消</button></div>
-<label>名称<input id="name" required maxlength="600" autocomplete="off"></label>
-<div id="fields"><div class="flex wrap"><label>日期<input id="due" type="date"></label><label>重复<select id="repeat"><option value="">不重复</option><option value="1">每天</option><option value="7">每周</option></select></label></div>
-<label>清单<select id="group"><option>教学备课</option><option>刷题教研</option><option>个人生活</option><option>收集箱</option></select></label>
-<label>子任务，每行一条<textarea id="steps" rows="3" maxlength="6000"></textarea></label></div>
-<label>备注<textarea id="note" rows="4" maxlength="12000"></textarea></label>
-<footer><button type="button" id="trash" class="danger">移入回收站</button><button class="primary">保存</button></footer></form>
-</dialog>
-<dialog id="settings" aria-labelledby="settingsTitle"><div class="flex space"><h2 id="settingsTitle">本地保存与更新</h2><button id="closeSync">关闭</button></div>
-<p id="info"></p><div class="flex wrap"><button id="backup">导出备份</button><button id="restore">恢复备份</button></div>
-<input type="file" id="pick" hidden accept=".json,application/json">
-<hr><div class="flex space wrap"><strong id="ver" class="rxversion"></strong><button class="primary" id="showUpdate">选择新版 HTML</button></div>
-<input type="file" id="packageFile" hidden accept=".html,.htm,text/html">
-<p id="upHelp" class="quiet">选择可信的新版日序文件，生成一份带有当前任务、备注和打卡记录的新版。下载后直接打开，无需重新导入。</p>
-<p id="updateMsg" role="status" hidden></p>
-<hr><small id="saveHelp">日常修改保存在此浏览器中。请固定文件名和位置，避免使用无痕窗口。换电脑或清理缓存前请先备份。备份和升级生成的文件包含个人记录，请妥善保管。</small></dialog>
-<div id="toast" role="status" hidden></div></div>
-<script type="application/json" id="rixuCarry">null</script>
+*{box-sizing:border-box}body,button,input{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#192535}body{margin:0;background:#f4f7fc}main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px}section{width:min(418px,100%);border-radius:22px;background:white;padding:36px 34px;box-shadow:0 12px 45px #28477909,0 2px 8px #28477905;border:1px solid #e5eaf4}h1{font-size:25px;display:flex;align-items:center;gap:12px;margin:0 0 28px;font-weight:680;letter-spacing:.07em}svg{width:40px;height:40px;flex:none}h1 span{margin-left:auto;letter-spacing:.06em;font-size:13px;color:#64748b;font-weight:500}p{font-size:14px;color:#637186;margin:10px 0}label{display:block;font-size:14px;font-weight:550}input,button{display:block;width:100%;border-radius:11px;margin-top:9px;padding:11px 14px;border:1px solid #d8dfe9}input:focus{outline:2px solid #436ddc;outline-offset:1px}button{background:#355fc2;color:white;cursor:pointer;font-weight:550;border-color:transparent;margin:15px 0 19px}button:hover{background:#2c54ae}button:disabled{opacity:.65}summary,a{cursor:pointer;color:#3457ac;font-size:14px}details{border-top:1px solid #edf0f4;padding-top:16px}#error{color:#af3738;font-size:14px;overflow-wrap:anywhere}iframe{width:100%;height:100vh;height:100dvh;border:none;display:block;background:white;position:fixed;inset:0}small{color:#657285;display:block;font-size:13px}[hidden]{display:none!important}@media(max-width:460px){section{padding:26px 22px}}
+</style></head><body>
+<main id="gate"><section><h1><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#355fc2"/><path d="M10 20l7 7 13-14" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>日序<span>私人日程</span></h1>
+<form id="login" method="post" autocomplete="off"><label for="pass">GitHub 精细权限令牌</label><input type="password" id="pass" placeholder="粘贴此设备的专用令牌" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" required><div id="error" role="alert"></div><button id="enter">登录日序</button></form>
+<details><summary>首次使用，如何授权？</summary><p>从 GitHub 创建一枚精细权限令牌，资源所有者选 <strong>haleyjen</strong>，在 Only select repositories 中仅选择 <strong>rixu-data</strong>。将 Contents 设为 Read and write，其他权限保留默认值。</p>
+<a href="https://github.com/settings/personal-access-tokens/new?name=Rixu&amp;target_name=haleyjen&amp;contents=write&amp;expires_in=90" target="_blank" rel="noopener noreferrer">前往 GitHub 创建令牌</a><p>建议每台设备单独创建。请用密码管理器保管，切勿将令牌发到聊天或提交进仓库。</p></details>
+<p><small>令牌仅用于向 GitHub 验证本次登录。刷新或关闭页面后需重新登录。</small></p></section></main>
+<noscript>请开启 JavaScript 后使用日序。</noscript>
 <script>
 "use strict";
 (()=>{
-const root=document.getElementById("rixuApp");
-if(!root)return;
 
-function validateRows(rows){
- if(!Array.isArray(rows)||rows.length>30000)throw Error("无法识别记录");
- const ids=new Set();
- for(const r of rows){
-   if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!/^[-a-zA-Z0-9_]{1,96}$/.test(r.id)||ids.has(r.id)||!["task","habit"].includes(r.kind)||typeof r.title!=="string"||!r.title.trim()||!Number.isFinite(r.created))throw Error("记录损坏、重复或版本不兼容");
-   ids.add(r.id);
-   if(["title","due","group","repeat","note","done","root"].some(k=>typeof r[k]!=="string")||typeof r.star!=="boolean"||typeof r.gone!=="boolean"||!["","1","7"].includes(r.repeat)||!Array.isArray(r.steps)||r.steps.some(s=>!s||typeof s.text!=="string"||typeof s.ok!=="boolean")||!r.days||typeof r.days!=="object"||Array.isArray(r.days)||Object.keys(r.days).some(k=>!/^\d{4}-\d\d-\d\d$/.test(k)||typeof r.days[k]!=="boolean"))throw Error("数据格式不正确，已暂停");
-   if(r.due&&!/^\d{4}-\d\d-\d\d$/.test(r.due))throw Error("任务日期有误");
- }
- return rows;
-}
-function ymd(d=new Date()){
- return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-}
-function plus(day,n){const d=new Date(day+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d)}
-function toggleRow(list,r,today){
- if(r.kind==="habit"){r.days[today]=!r.days[today];return}
- r.done=r.done?"":today;
- if(!r.done||!r.repeat)return;
- const due=plus(r.due||today,Number(r.repeat)),id=r.root+"_"+due;
- if(!list.some(t=>t.id===id))list.push({...r,id,due,done:"",steps:r.steps.map(s=>({...s,ok:false})),created:r.created+1});
-}
-function isNewer(next,now){
- if(!/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(next))return false;
- const a=next.split(".").map(Number),b=now.split(".").map(Number);
- for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];
- return false;
-}
-
-const groups=["教学备课","刷题教研","个人生活"],tabs=["今天","近七天","重要","收集箱","全部任务","已完成",...groups,"习惯打卡","统计回顾","回收站"];
-const marks=["☀","◷","☆","▱","☷","✓","●","●","●","◎","▥","♲"];
-const presets=[["准备一对一课程",0,["检查上次作业","选例题与变式","整理课后练习"]],["精练一套中考真题",1,["限时独立完成","核对步骤","整理错题"]],["整理课后反馈",0,["记录课堂表现","安排下次复习"]],["散步 30 分钟",2,[]]];
-function say(msg){clearTimeout(notice);$("toast").textContent=msg;$("toast").hidden=false;notice=setTimeout(()=>$("toast").hidden=true,3600)}
-function el(tag,cls="",text=""){const x=document.createElement(tag);x.className=cls;x.textContent=text;return x}
-function button(label,fn,cls="",hint=""){const x=el("button",cls,label);x.type="button";x.onclick=fn;if(hint){x.title=hint;x.setAttribute("aria-label",hint)}return x}
-function rowUpdate(id,fn){return change(rows=>{const row=rows.find(r=>r.id===id);if(!row)throw Error("此记录已变更");fn(row,rows)})}
-function showSide(open){$("side").classList.toggle("open",open);$("shade").hidden=!open}
-function go(tab){selected=tab;$("search").value="";showSide(false);render();window.scrollTo(0,0)}
-function add(title,group,parts=[]){
- title=title.trim();if(!title)return false;
- const id=newId(),habit=selected==="习惯打卡";
- const due=selected==="收集箱"||habit?"":/^\d{4}-/.test(selected)?selected:day;
- const item={id,root:id,kind:habit?"habit":"task",title,group:group||([...groups,"收集箱"].includes(selected)?selected:"收集箱"),steps:parts.map(text=>({text,ok:false})),due,created:Date.now(),gone:false,done:"",note:"",star:selected==="重要",repeat:"",days:{}};
- return change(rows=>rows.push(item))
-}
-function visible(r,tab){
- if(tab==="回收站")return r.gone;
- if(r.gone)return false;
- if(tab==="习惯打卡")return r.kind==="habit";
- if(r.kind!=="task")return false;
- if(tab==="今天")return r.due===day||(!r.done&&r.due&&r.due<day)||r.done===day;
- if(tab==="近七天")return r.due>=day&&r.due<=plus(day,6);
- if(tab==="重要")return r.star;
- if(tab==="全部任务")return true;
- if(tab==="已完成")return !!r.done;
- if(tab==="统计回顾")return false;
- if(/^\d{4}-/.test(tab))return tab===r.due;
- return tab===r.group
-}
-function completed(t){return t.kind==="habit"?!!t.days[day]:!!t.done}
-function openEdit(r){
- editorId=r.id;editorInitial=str(r);editing=true;$("fields").hidden=r.kind==="habit";$("editHead").textContent=r.kind==="habit"?"编辑习惯":"编辑任务";
- for(const name of ["due","group","repeat","note"])$(name).value=r[name];
- $("name").value=r.title;$("steps").value=r.steps.map(t=>t.text).join("\n");
- $("editor").showModal();$("name").focus()
-}
-function saveEdit(){
- const original=state.rows.find(r=>r.id===editorId);
- if(!original||str(original)!==editorInitial){alert("这条任务已在其他页面修改，请先复制当前编辑内容，再重新打开。");return}
- const title=$("name").value.trim();if(!title){$("name").focus();return}
- if(rowUpdate(editorId,r=>{
-   r.title=title;r.note=$("note").value;
-   if(r.kind==="habit")return;
-   r.group=$("group").value;r.repeat=$("repeat").value;r.due=$("due").value||(r.repeat?day:"");
-   const old=r.steps.slice();
-   r.steps=$("steps").value.split("\n").map(t=>t.trim()).filter(Boolean).map(text=>{let i=old.findIndex(t=>t.text===text);return i<0?{text,ok:false}:old.splice(i,1)[0]})
- }))$("editor").close()
-}
-function drawRow(r){
- const done=completed(r),habit=r.kind==="habit",row=el("div","row"+(done&&!r.gone?" done":"")),body=el("div","body");
- if(!r.gone){
-   const check=el("input","box");check.type="checkbox";check.checked=done;check.setAttribute("aria-label",habit?"今日打卡":"切换完成状态");check.onchange=()=>{if(!rowUpdate(r.id,(x,rows)=>toggleRow(rows,x,day)))check.checked=done};row.append(check)
- }
- body.append(el("span","",r.title));
- const meta=habit?"累计打卡 "+Object.values(r.days).filter(Boolean).length+" 天":[r.group,r.due===day?"今天":r.due,r.repeat==="1"?"每天":r.repeat==="7"?"每周":"",r.note.slice(0,50)].filter(Boolean).join(" · ");
- body.append(el("div",!done&&r.due&&r.due<day?"meta overdue":"meta",meta));row.append(body);
- if(r.gone){row.append(button("恢复",()=>rowUpdate(r.id,x=>x.gone=false)));return row}
- body.ondblclick=()=>openEdit(r);
- if(!habit){
-   r.steps.forEach((s,i)=>{
-     const label=el("label","step"),c=el("input");c.type="checkbox";c.checked=s.ok;c.onchange=()=>{if(!rowUpdate(r.id,x=>x.steps[i].ok=c.checked))c.checked=s.ok};label.ondblclick=e=>e.stopPropagation();label.append(c,document.createTextNode(s.text));body.append(label)
-   });
-   row.append(button(r.star?"★":"☆",()=>rowUpdate(r.id,x=>x.star=!x.star),r.star?"star":"","切换重要"))
- }
- row.append(button("•••",()=>openEdit(r),"","编辑或删除"));return row
-}
-function drawCalendar(){
- const year=month.getFullYear(),n=month.getMonth(),panel=$("calendar");panel.replaceChildren();$("month").textContent=year+" 年 "+(n+1)+" 月";
- for(const label of "一二三四五六日")panel.append(el("span","",label));
- for(let k=0;k<(new Date(year,n,1).getDay()+6)%7;k++)panel.append(el("span"));
- const marked=new Set(state.rows.filter(t=>!t.gone&&!t.done).map(t=>t.due));
- for(let i=1;i<=new Date(year,n+1,0).getDate();i++){
-   const date=ymd(new Date(year,n,i));
-   panel.append(button(String(i),()=>go(date),(date===day?"today ":date===selected?"selected ":"")+(marked.has(date)?"marked":""),date))
- }
-}
-function render(){
- const search=$("search").value.trim().toLowerCase(),nav=$("nav"),list=$("list"),examples=$("examples"),stats=$("summary");
- for(const a of [nav,list,examples,stats])a.replaceChildren();
- const reviewing=selected==="统计回顾"&&!search;
- tabs.forEach((t,i)=>{
-  if(i===6)nav.append(el("h3","","我的清单"));
-  if(i===9)nav.append(el("h3","","日常"));
-  const btn=button("",()=>go(t),t===selected&&!search?"active":"");
-  const count=state.rows.filter(r=>visible(r,t)&&(["已完成","回收站"].includes(t)||!completed(r))).length;
-  btn.append(el("span","",marks[i]),document.createTextNode(t),el("em","",count?String(count):""));nav.append(btn)
- });
- $("title").textContent=search?"搜索结果":selected;
- $("dateText").textContent=search?search:new Date().toLocaleDateString("zh-CN",{dateStyle:"full"});
- $("quick").hidden=!!search||reviewing||["已完成","回收站"].includes(selected)||broken;
- $("sortrow").hidden=reviewing;$("entry").placeholder=selected==="习惯打卡"?"新建习惯":"添加任务，按回车继续";
- if(reviewing){
-  for(const n of [1,7,30]){
-   const since=plus(day,1-n),active=state.rows.filter(r=>!r.gone),tasks=active.filter(r=>r.kind==="task"&&r.done>=since&&r.done<=day),checks=active.filter(r=>r.kind==="habit").reduce((v,r)=>v+Object.keys(r.days).filter(k=>k>=since&&k<=day&&r.days[k]).length,0);
-   const block=el("div","panel");block.append(el("h2","",n===1?"今天":"近 "+n+" 天"),el("div","","完成 "+tasks.length+" 项任务 · 打卡 "+checks+" 次"));stats.append(block)
-  }
- }else{
-  const shown=state.rows.filter(r=>search?(!r.gone&&[r.title,r.group,r.note,...r.steps.map(x=>x.text)].join("\n").toLowerCase().includes(search)):visible(r,selected));
-  const sort=$("sort").selectedIndex;
-  shown.sort((a,b)=>Number(completed(a))-Number(completed(b))||(sort===1?(a.due||"z").localeCompare(b.due||"z"):sort===2?Number(b.star)-Number(a.star):0)||a.created-b.created);
-  $("progress").textContent=shown.length+" 项"+(selected==="回收站"?"":" · 已完成 "+shown.filter(completed).length+" 项");
-  if(!shown.length){const block=el("div","",search?"没有匹配的任务":selected==="今天"?"今天还没有安排":"这里还没有记录");block.id="empty";list.append(block)}
-  for(const item of shown)list.append(drawRow(item));
-  if(selected==="今天"&&!shown.length&&!search&&!broken){
-    examples.append(el("h2","","常用模板"));
-    for(const [title,idx,parts] of presets){
-      const x=el("div","example"),y=el("div","",title);y.append(el("div","meta",groups[idx]+(parts.length?" · "+parts.length+" 个步骤":"")));x.append(y,button("添加",()=>add(title,groups[idx],parts)));examples.append(x)
-    }
-  }
- }
- drawCalendar();localStatus()
-}
-
-
-
-
-const $=id=>document.getElementById(id),str=JSON.stringify,clone=x=>JSON.parse(str(x)),keyName="rixu.haleyjen.v1",version=document.querySelector('meta[name="rixu-version"]').content;
-const runningLocal=location.protocol==="file:"&&window.top===window.self;
-const runningWeb=["https:","http:"].includes(location.protocol)&&window.top===window.self;
-const persistent=runningWeb||runningLocal;
-let state={schema:1,rows:[],last:0,carry:""},previous=null,broken=false,memoryOnly=!persistent,notice,editorId=null,editorInitial="",editing=false,selected="今天",day=ymd(),month=new Date(),seconds=1500,finish=0;
-function newId(){return typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"id"+Date.now().toString(36)+Math.random().toString(36).slice(2)}
-function parseSaved(raw){
- const data=JSON.parse(raw);if(!data||data.schema!==1)throw Error("缓存版本不兼容");
- return {schema:1,rows:validateRows(data.rows),last:Number(data.last)||0,carry:String(data.carry||"")}
-}
-function readCache(){
- if(memoryOnly)return;
- try{previous=localStorage.getItem(keyName)}catch{memoryOnly=true;return}
- if(previous===null)return;
- try{state=parseSaved(previous)}catch{broken=true}
-}
-function initialize(){
- readCache();
- if(broken)return;
- try{
-   const seed=JSON.parse($("rixuCarry").textContent);
-   if(!runningLocal||!seed||seed.id===state.carry)return;
-   if(!seed.id||seed.schema!==1||typeof seed.id!=="string")throw Error("缺少版本信息");
-   const supplied=validateRows(seed.rows);
-   if(state.rows.length&&str(state.rows)!==str(supplied)){
-     if(!confirm("此位置已有其他日序记录。点击确定可将新版带来的记录合并到本机，并保留同名冲突副本。点击取消只使用本机数据。")){
-       commit({...state,carry:seed.id});return
+ const api="https://api.github.com/repos/haleyjen/rixu-data",appRef="23cf87173e0d98a66537cd3e348c1232f9aca1ab",dataPath="/contents/data/agenda.json",localKey="rixu.haleyjen.v1";
+ const $=id=>document.getElementById(id),txt=new TextEncoder(),decode=new TextDecoder("utf-8",{fatal:true});
+ let token="",frame=null,channel=null,key=null,cacheKey="",lastCache="",writing=Promise.resolve(),working=false,cacheConflict=false,handshake,unlocked=false,hasUnsaved=false;
+ const b64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)},bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+ function stringify(x){return JSON.stringify(x)}
+ async function request(path,body){
+   const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token};
+   if(body)headers["Content-Type"]="application/json";
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15500);
+   try{
+     const res=await fetch(api+path,{method:body?"PUT":"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:ctrl.signal,headers,body:body?stringify(body):undefined});
+     if(res.status===409&&body)return {stale:true};
+     if(!res.ok){
+       const reason={401:"令牌无效或已过期。",403:"请检查 Contents 读写权限或稍后重试。",404:"无法读取日序私库，请核对授权范围。",422:"保存未完成，请检查写入权限或稍后重试。",429:"请求较多，请稍后再试。"}[res.status]||"服务暂时不可用。";
+       throw Error("GitHub "+res.status+" · "+reason)
      }
-     const byId=new Map(state.rows.map(x=>[x.id,x]));
-     for(const t of supplied){
-       const old=byId.get(t.id);
-       if(!old)byId.set(t.id,t);
-       else if(str(t)!==str(old)){
-         const id=newId();byId.set(id,{...t,id,root:id,title:t.title+"（升级副本）"})
-       }
+     return await res.json()
+   }catch(e){throw Error(e.message?.startsWith("GitHub ")?e.message:"暂时无法连接 GitHub，请检查网络。")}
+   finally{clearTimeout(timer)}
+ }
+ async function verify(){
+   const meta=await request("");
+   if(meta.id!==1520358181||meta.private!==true||meta.visibility!=="private"||meta.archived||meta.full_name.toLowerCase()!=="haleyjen/rixu-data"||meta.default_branch!=="main")throw Error("仓库可见性、身份或分支发生变化，已停止访问。")
+ }
+ function unpack(f){
+   if(!f?.sha||f.type!=="file"||f.encoding!=="base64"||!f.content)throw Error("文件过大或格式不兼容。");
+   return decode.decode(bytes(f.content))
+ }
+ async function readCloud(){
+   const f=await request(dataPath+"?ref=main"),data=JSON.parse(unpack(f));
+   if(!data||data.schema!==2||!Array.isArray(data.rows))throw Error("私库记录格式异常，已暂停同步。");
+   return {sha:f.sha,data}
+ }
+ async function writeCloud(data,sha){
+   if(data?.schema!==2||!Array.isArray(data.rows)||!data.rows.length||!/^[a-f0-9]{40,64}$/.test(sha))throw Error("更新格式有误，请导出本机备份。");
+   const raw=txt.encode(stringify(data));
+   if(raw.length>990000)throw Error("记录已接近单文件限制，请先导出备份。");
+   await verify();
+   const res=await request(dataPath,{content:b64(raw),sha,branch:"main",message:"Sync private planner"});
+   if(res.stale)return {stale:true};
+   if(!res.content?.sha)throw Error("未能确认保存结果。");
+   return {saved:true}
+ }
+ async function getPending(){
+   const digest=async label=>new Uint8Array(await crypto.subtle.digest("SHA-256",txt.encode(label+token)));
+   cacheKey="rixu.2.pending."+b64((await digest("rixu-device-v2:")).slice(0,16));
+   key=await crypto.subtle.importKey("raw",await digest("rixu-private-local-v2:"),"AES-GCM",false,["encrypt","decrypt"]);
+   lastCache=localStorage.getItem(cacheKey)||"";
+   if(!lastCache)return null;
+   const obj=JSON.parse(lastCache);
+   return JSON.parse(decode.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(obj.iv)},key,bytes(obj.data))))
+ }
+ async function storePending(payload){
+   if(!key)throw Error("本机暂存不可用。");
+   let next="";
+   if(payload){
+     const iv=crypto.getRandomValues(new Uint8Array(12)),encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,txt.encode(stringify(payload)));
+     next=stringify({iv:b64(iv),data:b64(new Uint8Array(encrypted))})
+   }
+   const prev=localStorage.getItem(cacheKey)||"";
+   if(prev!==lastCache&&prev){cacheConflict=true;throw Error("另一个标签页有未提交的数据。")}
+   if(next)localStorage.setItem(cacheKey,next);else if(prev&&prev===lastCache)localStorage.removeItem(cacheKey);
+   lastCache=next;return true
+ }
+ function legacy(){
+   try{const s=JSON.parse(localStorage.getItem(localKey)||"null");return s?.schema===1&&Array.isArray(s.rows)?s:null}catch{return null}
+ }
+ function logOut(){token="";key=null;hasUnsaved=false;channel?.close();frame?.remove();$("pass").value="";location.replace(location.pathname+"?login="+Date.now())}
+ async function answer(e){
+   const q=e.data,id=q.id;
+   try{
+     let result;
+     switch(q.action){
+       case "ready":clearTimeout(handshake);unlocked=true;$("gate").hidden=true;frame.hidden=false;document.title="日序 · 私人日程";return;
+       case "failed":reset("日程加载失败，请先保留本机数据并检查版本。");return;
+       case "read":await verify();result=await readCloud();break;
+       case "write":result=await writeCloud(q.data,q.sha);break;
+       case "legacy":result=legacy();break;
+       case "removeOld":if(!q.snapshot||stringify(legacy())!==stringify(q.snapshot))throw Error("旧记录已变更，未清理。");localStorage.removeItem(localKey);result=true;break;
+       case "cache":hasUnsaved=!!q.payload;writing=writing.catch(()=>{}).then(()=>storePending(q.payload));result=await writing;break;
+       case "logout":await writing.catch(()=>{});logOut();return;
+       default:return
      }
-     commit({...state,rows:[...byId.values()],carry:seed.id});return
-   }
-   const next={schema:1,rows:supplied,last:Date.now(),carry:seed.id};
-   if(!commit(next)&&!state.rows.length){state=next;memoryOnly=true}
- }catch{broken=true}
-}
-function commit(next){
- if(broken)return false;
- try{
-   validateRows(next.rows);next.last=Date.now();
-   if(!memoryOnly){
-     if(localStorage.getItem(keyName)!==previous){readCache();render();alert("另一个窗口改动了记录，请核对后重试。");return false}
-     const data=str(next);localStorage.setItem(keyName,data);previous=data
-   }
-   state=next;return true
- }catch(e){
-   if(e.name==="SecurityError"||(!previous&&e.name==="QuotaExceededError")){
-     memoryOnly=true;state=next;return true
-   }
-   alert("没有保存本次修改。请先导出备份并检查浏览器的可用空间。");return false
+     channel?.postMessage({id,result})
+   }catch(e){channel?.postMessage({id,error:e.message||"同步失败，请重试。"})}
  }
-}
-function change(fn){
- const next=clone(state);fn(next.rows);
- if(!commit(next))return false;
- render();return true
-}
-function localStatus(){
- const desc=broken?"数据异常，写入已暂停。请先导出原始备份。":memoryOnly?(persistent?"浏览器未允许保存，请在关页前导出备份。":"当前为临时预览。请下载 HTML，在本机双击打开后使用。"):state.last?"已保存到本机 · "+new Date(state.last).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}):"本机自动保存";
- $("localStatus").textContent=desc;
- $("info").textContent=desc+"　"+state.rows.filter(t=>!t.gone&&t.kind==="task").length+" 项任务 · "+state.rows.filter(t=>!t.gone&&t.kind==="habit").length+" 个习惯";
- $("caution").hidden=!broken&&!memoryOnly;$("caution").textContent=desc;
- $("sync").textContent="本地保存与更新";$("mobileSync").textContent="本地更新";
- $("ver").textContent="日序 "+version;
- $("restore").disabled=broken;$("showUpdate").disabled=broken||!persistent;
- if(runningWeb){
-   $("settingsTitle").textContent=$("sync").textContent="备份与更新";$("mobileSync").textContent="备份与更新";
-   $("showUpdate").textContent=nextVersion?"更新至 "+nextVersion:"检查更新";
-   $("upHelp").textContent="网页更新会保留当前浏览器中的记录。使用本地版的 JSON 备份可转入原有任务。";
-   $("saveHelp").textContent="网页公开，任务只存在此浏览器，不会上传到 GitHub，也不会跨设备同步。换设备或清理浏览数据前请导出备份。";
+ function reset(msg){
+   clearTimeout(handshake);token="";working=false;unlocked=false;$("enter").disabled=false;$("enter").textContent="登录日序";$("error").textContent=msg;frame?.remove();channel?.close();channel=null;key=null;lastCache="";$("gate").hidden=false
  }
-}
-function download(name,contents,type){
- const link=el("a");link.href=URL.createObjectURL(new Blob([contents],{type:type+";charset=utf-8"}));link.download=name;link.hidden=true;
- document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-}
-function backup(){
- const data=broken?previous:str({format:"rixu-local",version:1,records:state.rows,savedAt:Date.now()});
- if(data===null){alert("没有可导出的备份");return}
- download("日序备份-"+day+".json",data,"application/json")
-}
-async function restore(){
- const file=$("pick").files[0];$("pick").value="";if(!file)return;
- try{
-   if(file.size>25000000)throw Error("文件过大");
-   const data=JSON.parse(await file.text());
-   if(data.version!==1||!["rixu-pages","rixu-local"].includes(data.format))throw Error("请选择日序备份");
-   const rows=validateRows(data.records);
-   if(!confirm("合并 "+rows.length+" 条记录？同一编号使用备份内容，本机其他记录保留。"))return;
-   const map=new Map(rows.map(r=>[r.id,r]));
-   if(change(items=>{for(let i=0;i<items.length;i++){if(map.has(items[i].id)){const id=items[i].id;items[i]=map.get(id);map.delete(id)}}items.push(...map.values())}))$("settings").close()
- }catch(e){alert("恢复已取消。"+e.message)}
-}
-function upgradeHTML(html,rows){
- const v=html.match(/<meta name="rixu-version" content="([\d.]+)">/)?.[1];
- const spot='<script type="application/json" id="rixuCarry">null<'+'/script>';
- if(!html.includes('<meta name="rixu-local" content="planner-1">')||html.split(spot).length!==2||!html.trimEnd().endsWith("<!-- rixu-local-end -->"))throw Error("请使用完整且未携带个人数据的日序本地更新文件。");
- if(!v||!isNewer(v,version))throw Error("当前已是 "+version+"，请选择更高版本。");
- const bundle=str({schema:1,id:newId(),rows:validateRows(rows)}).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
- return {v,html:html.replace(spot,()=>spot.replace(">null<",()=>">"+bundle+"<"))}
-}
-async function makeUpdate(){
- const file=$("packageFile").files[0];$("packageFile").value="";if(!file||!runningLocal)return;
- $("updateMsg").hidden=false;
- try{
-   if(broken||editing||$("entry").value.trim())throw Error("请先保存正在编辑的任务。");
-   if(file.size>15000000)throw Error("请选择日序本地更新 HTML。");
-   const source=await file.text();
-   if(!memoryOnly&&localStorage.getItem(keyName)!==previous)throw Error("其他窗口已修改数据，请先重新打开日序。");
-   const out=upgradeHTML(source,state.rows);
-   if(!confirm("将把当前 "+state.rows.length+" 条记录写进新版 "+out.v+" 的单个 HTML 文件。请确认新版来源可信，生成后不要分享该文件。")){$("updateMsg").textContent="已取消，当前数据未改动。";return}
-   download("日序_"+out.v+"_含数据.html",out.html,"text/html");
-   $("updateMsg").textContent="已发起下载。请打开新生成的含数据版，核对任务后继续使用。旧版不会被删除。"
- }catch(e){$("updateMsg").textContent=e.message}
-}
-$("sync").onclick=$("mobileSync").onclick=()=>{showSide(false);localStatus();$("settings").showModal()};
-$("closeSync").onclick=()=>$("settings").close();
-$("backup").onclick=backup;$("restore").onclick=()=>$("pick").click();$("pick").onchange=restore;
-let nextVersion="",lastCheck=0,checking=false;
-function applyVersion(){
- if(!runningWeb||!nextVersion)return;
- if(editing||$("entry").value.trim()||broken||memoryOnly){alert("请先保存输入或导出备份，再更新。");return}
- if(finish&&!confirm("更新将结束当前专注计时。继续更新？"))return;
- const dest=new URL(location.href);dest.searchParams.set("v",nextVersion);location.replace(dest.href)
-}
-async function checkVersion(manual=false){
- if(!runningWeb||checking||(!manual&&Date.now()-lastCheck<900000))return;
- const msg=$("updateMsg");
- if(manual){msg.hidden=false;msg.textContent="正在检查…"}
- checking=true;lastCheck=Date.now();
- try{
-   const address=new URL("./index.html",location.href);
-   address.searchParams.set("check",String(lastCheck));
-   const response=await fetch(address.href,{cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw Error();
-   const source=await response.text(),v=source.match(/<meta name="rixu-version" content="([\d.]+)">/)?.[1];
-   if(!v||!source.includes('<meta name="rixu-local" content="planner-1">'))throw Error();
-   if(isNewer(v,version)){
-     nextVersion=v;$("newVersion").hidden=false;$("newText").textContent="日序 "+v+" 已发布";msg.textContent="点击「更新至 "+v+"」即可切换到新版。";localStatus()
-   }else if(manual)msg.textContent="当前已是最新版本。"
- }catch{if(manual)msg.textContent="检查失败，稍后再试。当前任务仍保存在本机。"}
- finally{checking=false}
-}
-$("refreshNow").onclick=applyVersion;
-$("showUpdate").onclick=()=>runningWeb?(nextVersion?applyVersion():checkVersion(true)):$("packageFile").click();$("packageFile").onchange=makeUpdate;
+ async function login(e){
+   e.preventDefault();if(working)return;
+   if(top!==self||location.origin!=="https://haleyjen.github.io"||!/^\/rixu\/(index\.html)?$/.test(location.pathname))return reset("仅限日序正式网址使用。");
+   token=$("pass").value.trim();$("pass").value="";
+   if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))return reset("请使用仅授权日序私库的精细权限令牌。");
+   working=true;$("enter").disabled=true;$("enter").textContent="正在连接私库…";$("error").textContent="";
+   try{
+     await verify();
+     const [app,cloud]=await Promise.all([request("/contents/app/index.html?ref="+appRef),readCloud()]);
+     const html=unpack(app);
+     if(!html.includes('name="rixu-private"'))throw Error("程序版本不兼容。");
+     let pending=null,cacheWarn=false;
+     try{pending=await getPending()}catch{if(lastCache)throw Error("本机有无法读取的离线修改。为保护原记录，请暂勿清理缓存。");cacheWarn=true}
+     const data={action:"start",doc:cloud.data,pending,cacheWarn,legacyCount:legacy()?.rows.length||0};
+     const pair=new MessageChannel();channel=pair.port1;channel.onmessage=answer;
+     frame=document.createElement("iframe");frame.setAttribute("sandbox","allow-scripts allow-downloads");frame.title="日序任务与日历";frame.hidden=true;
+     frame.onload=()=>{frame.onload=null;frame.contentWindow.postMessage(data,"*",[pair.port2])};
+     handshake=setTimeout(()=>reset("加载超时，请重新登录。"),20000);frame.srcdoc=html;document.body.append(frame)
+   }catch(e){reset(e.message||"无法打开日序。")}
+ }
+ window.addEventListener("beforeunload",e=>{if(hasUnsaved){e.preventDefault();e.returnValue=""}});
+ window.addEventListener("pagehide",e=>{if(e.persisted&&unlocked){frame.hidden=true;token="";channel?.close()}});
+ window.addEventListener("pageshow",e=>{if(e.persisted&&unlocked)location.reload()});
+ $("login").onsubmit=login
 
-$("menu").onclick=()=>showSide(true);$("shade").onclick=()=>showSide(false);$("brand").onclick=()=>go("今天");
-$("prev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);drawCalendar()};
-$("next").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);drawCalendar()};
-$("editForm").onsubmit=e=>{e.preventDefault();saveEdit()};
-$("editor").oncancel=e=>{e.preventDefault();saveEdit()};
-$("editor").onclose=()=>{editing=false};
-$("cancel").onclick=()=>$("editor").close();
-$("trash").onclick=()=>{if(rowUpdate(editorId,r=>r.gone=true))$("editor").close()};
-$("quick").onsubmit=e=>{e.preventDefault();if(add($("entry").value))$("entry").value="";$("entry").focus()};
-$("sort").onchange=render;$("search").oninput=render;
-$("search").onkeydown=e=>{if(e.key==="Enter"){showSide(false);$("search").blur()}};
-document.addEventListener("keydown",e=>{
- if(e.isComposing||document.querySelector("dialog[open]"))return;
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(innerWidth<736)showSide(true);$("search").focus();$("search").select()}
- if(e.key==="Escape"){showSide(false);if($("search").value){$("search").value="";render()}else if(document.activeElement===$("entry")&&$("entry").value.trim())$("quick").requestSubmit();document.activeElement.blur()}
-});
-function tick(){
- if(finish){
-   seconds=Math.max(0,Math.ceil((finish-Date.now())/1000));
-   if(!seconds){finish=0;say("专注结束，休息一下");$("start").textContent="再来一轮"}
- }
- $("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
- if(day!==ymd()){day=ymd();month=new Date();render()}
-}
-$("start").onclick=()=>{if(finish){tick();finish=0;$("start").textContent="继续"}else{if(!seconds)seconds=1500;finish=Date.now()+seconds*1000;$("start").textContent="暂停";tick()}};
-$("reset").onclick=()=>{finish=0;seconds=1500;$("start").textContent="开始";tick()};
-
-window.addEventListener("storage",e=>{
- if(memoryOnly||broken||e.key!==null&&e.key!==keyName||e.newValue===previous)return;
- if(e.newValue===null){memoryOnly=true;localStatus();return}
- readCache();render()
-});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();checkVersion()}});
-setInterval(tick,1000);initialize();render();tick();
-if(runningWeb){checkVersion();setInterval(()=>{if(!document.hidden)checkVersion()},1800000)}
 })();
-</script>
-<!-- rixu-local-end -->
+</script></body></html>
