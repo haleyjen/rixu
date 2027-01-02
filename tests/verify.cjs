@@ -23,10 +23,10 @@ async function open(width=1400,height=940,mobile=false){
  const quick=async name=>{await $('#entry').fill(name);await $('#entry').press('Enter')};
  const snap=async(name)=>{await page.waitForTimeout(100);await page.screenshot({path:name+'.png'})};
  const getdata=async()=>{await page.waitForTimeout(150);return await page.evaluate(k=>JSON.parse(localStorage.getItem(k))?.doc?.rows,store)};
- const fit=async()=>{const result=await fr.evaluate(()=>[window.innerWidth,document.documentElement.scrollWidth]);assert(result[0]>=result[1]-1,'overflow '+result)};
+ const fit=async()=>{const current=await iframe.elementHandle().then(h=>h.contentFrame());const result=await current.evaluate(()=>[window.innerWidth,document.documentElement.scrollWidth]);assert(result[0]>=result[1]-1,'overflow '+result)};
  return {page,ctx,fr,$,nav,quick,snap,fit,getdata,calls}
 }
-try{await tests(open,assert);assert.deepEqual(errors,[]);console.log("OK")}finally{await browser.close()}
+try{await tests(open,assert);assert.deepEqual(errors,[]);if(!process.exitCode)console.log("OK")}finally{await browser.close()}
 }
 module.exports=fn=>run(fn).catch(e=>{console.error(e);process.exitCode=1})
 
@@ -133,6 +133,20 @@ await test("task archive restore, sync on refresh and review",async({page,fr,$,n
  const records=await getdata();assert(records.find(t=>t.title==="Complete").done);
  await page.reload();const frame=page.frameLocator("iframe");await frame.locator('#side .link').filter({hasText:"已归档"}).click();
  await frame.locator('.row.done .circle').click();await frame.locator('#side .link').filter({hasText:"今天"}).click();assert.equal(await frame.locator('.row').count(),1)
+})
+
+await test('mobile calendar left only and undo',async env=>{
+ const {page,$,nav}=env;
+ await nav("日历");await $('#add').click();await $('.eventTitle').fill('Mobile');await $('.eventTitle').press('Enter');await page.waitForTimeout(250);
+ const block=$('#content .event').first();await slide(env,block,-89);
+ assert.equal(await $('.swipeAction').count(),1,"calendar button");
+ await $('.swipeAction').tap();assert.equal(await $('#content .event').count(),0);
+ await undo($);assert.equal(await $('#content .event').count(),1)
+},390,844,true)
+await test("single deletes in plans never erase a heading",async env=>{
+ const {$,page,nav}=env;await nav("周计划");await planAdd(env,1,['Test plan']);
+ const item=$('.planTitle').first();await item.click();await item.press("Backspace");assert.equal(await item.inputValue(),'Test pla');
+ await item.press('Escape');await $('.planHeading').nth(1).click();await page.keyboard.press('Delete');assert.equal(await $('.planHeading').count(),7);assert.equal(await $('.planLine').count(),1)
 })
 
 for(const width of [320,390,768,1024,1440]){
