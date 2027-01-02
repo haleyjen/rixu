@@ -1,0 +1,19 @@
+name: 日序公开版回归测试
+on:
+  push:
+    branches: [verify-public]
+    paths: ['index.html', 'tests/**', '.github/workflows/verify.yml']
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare browser driver
+        run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Test desktop and touch interactions on simulated data
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/verify.cjs
