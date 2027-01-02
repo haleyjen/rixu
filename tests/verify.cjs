@@ -47,6 +47,7 @@ async function planAdd({page,$},i,values){
 async function slide({page},node,dist,slow=false){
  const c=await page.context().newCDPSession(page);
  await node.scrollIntoViewIfNeeded();const r=await node.boundingBox(),x=dist<0?r.x+r.width-14:r.x+14,y=r.y+Math.min(20,r.height/2);
+ await page.frames()[1].evaluate(()=>{window.gest=[];for(const type of ['pointerdown','pointerup','pointercancel'])document.addEventListener(type,e=>window.gest.push([e.type,e.target.closest("button")?.className,e.target.tagName,e.clientX].join(".")),true)});
  const fire=(type,v)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:v==null?[]:[{x:v,y}]});
  await fire('touchStart',x);
  for(let k=1;k<=8;k++){await fire('touchMove',x+k*dist/8);await page.waitForTimeout(slow?70:16)}
@@ -106,10 +107,34 @@ await test('habits and stats',async({page,$,quick,nav,getdata})=>{
 await test('touch left, right safe, undo',async env=>{
  const {page,$,quick}=env;await quick('Touch task');const n=$('.row').first();
  await slide(env,n,253);assert.equal(await $('.row').count(),1);assert.equal(await $('.swipeAction').count(),0);
- await slide(env,n,-84);assert.equal(await $('.swipeAction').count(),1,"left reveal");
+ await slide(env,n,-84);assert.equal(await $('.swipeAction').count(),1,"left reveal "+await env.fr.evaluate(()=>window.gest.join("/")));
  const r=await $('.swipeAction').boundingBox();assert(r.x>180,"button right");await $('.swipeAction').tap();assert.equal(await $('.row').count(),0);
  await undo($);await slide(env,n,-258,true);assert.equal(await $('.row').count(),0,"long left");await undo($)
 },390,844,true)
+await test("weekly drag to top only removes selected",async env=>{
+ const {page,$,nav}=env;await nav("周计划");await planAdd(env,0,["A","B"]);await planAdd(env,1,["C"]);
+ const item=$(".planLine").last(),r=await item.boundingBox();
+ await page.mouse.move(r.x+r.width*.75,r.y+r.height/2);await page.mouse.down();await page.mouse.move(710,32,{steps:12});await page.mouse.up();
+ assert.equal(await $(".planLine").count(),2,"drag to top");assert.equal(await $(".planHeading").count(),7);
+ await undo($);assert.equal(await $(".planLine").count(),3)
+});
+await test("mobile week and month swipe",async env=>{
+ const {$,nav,page}=env;
+ for(const name of ['周计划','月计划']){
+   await nav(name);await planAdd(env,0,['Label']);
+   const t=$('.planLine').first();await slide(env,t,-248);
+   assert.equal(await $('.planLine').count(),0,'mobile swipe '+name);await undo($);assert.equal(await $('.planLine').count(),1)
+ }
+},390,844,true);
+await test("task archive restore, sync on refresh and review",async({page,fr,$,nav,quick,getdata})=>{
+ await quick('Complete');await $('.row .circle').click();assert.equal(await $('.row').count(),0);await nav('已归档');
+ assert.equal(await $('.row.done').count(),1);await nav('统计回顾');assert.equal(await $('.metric strong').first().innerText(),'1');
+ await $('.reviewCol.todayCol').click();assert((await $('.reviewDetails').innerText()).includes('Complete'));
+ const records=await getdata();assert(records.find(t=>t.title==="Complete").done);
+ await page.reload();const frame=page.frameLocator("iframe");await frame.locator('#side .link').filter({hasText:"已归档"}).click();
+ await frame.locator('.row.done .circle').click();await frame.locator('#side .link').filter({hasText:"今天"}).click();assert.equal(await frame.locator('.row').count(),1)
+})
+
 for(const width of [320,390,768,1024,1440]){
  await test("responsive "+width,async env=>{
    const {$,nav,quick,fit}=env;

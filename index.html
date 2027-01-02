@@ -1052,7 +1052,7 @@ function editTask(source,newEntry=false,repeatFocus=false,exception=null){
      if(!m||m[3]==="."&&!m[4]&&/^\d/.test(m[8]))return;
      const [,indent,n,sep,,bullet,,box,rest]=m;
      if(!rest.trim()&&text.slice(b).split("\n")[0].trim())return;
-     const next=n?(/^\d/.test(n)?String(Number(n)+1):nextChinese(n))+sep+" ":bullet+(box?" [ ] ":" ");
+     const next=n?(/^\d/.test(n)?String(Number(n)+1):nextChinese(n))+sep+(sep==="、"?m[4]:" "):bullet+(box?" [ ] ":" ");
      const start=rest.trim()?a:from,insert=rest.trim()?"\n"+indent+next:"";
      if(area.maxLength>=0&&text.length+insert.length-b+start>area.maxLength)return;
      e.preventDefault();area.setRangeText(insert,start,b,"end");
@@ -1928,9 +1928,9 @@ function beginDrag(e,r,div,grip){
    swipeGuard=0;
    if(swipeTray?.button.contains(e.target))return;
    if(swipeTray&&!swipeTray.active)collapseSwipe();
-   if(e.pointerType!=="touch"||e.button!==0||e.isPrimary===false||modal.open||drag||draft||e.target.closest(".grip,.planRemove,select,input:not([type=checkbox])"))return;
+   if(e.pointerType!=="touch"||e.button!==0||e.isPrimary===false||modal.open||drag||draft||e.target.closest(".grip,select,input:not([type=checkbox])"))return;
    const line=e.target.closest(".row[data-id],.planLine[data-plan],.monthlyArchive[data-plan],.eventlink[data-eid],[data-pane-task]");
-   if(!line||e.target.closest("button")&&!line.matches(".eventlink,.paneChild"))return;
+   if(!line)return;
    const id=line.dataset.id||line.dataset.paneTask,plan=line.dataset.plan,occurrence=line.dataset.eid&&readEventNode(line);
    if(id&&!active(row(id))||!id&&!plan&&!occurrence)return;
    const swipe=leftSwipeGesture(e,line,()=>{
